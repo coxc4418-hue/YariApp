@@ -1,23 +1,24 @@
-import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Sparkles, Search, BookOpen, Users, ShieldCheck, LogOut, Menu, X,
-  Download, User, Scissors, GraduationCap, RefreshCw, Home
+  Search, Compass, Scissors, GraduationCap, ShieldCheck,
+  LogOut, User, RefreshCw, Download
 } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
+import { esApp } from '../lib/native.js';
 
-export function Marca({ claro = false, size = 'md' }) {
-  const s = size === 'sm' ? 'w-8 h-8' : size === 'lg' ? 'w-11 h-11' : 'w-9 h-9';
+export function Marca({ claro = false, compact = false }) {
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
-      <img src="/logo.svg" alt="YariApp" className={`${s} rounded-xl shadow-sm shrink-0`} />
+      <img src="/logo.svg" alt="YariApp" className={`${compact ? 'w-7 h-7' : 'w-8 h-8'} rounded-lg shrink-0`} />
       <span className="flex flex-col leading-none">
-        <span className={`font-editorial font-bold tracking-tight ${size === 'lg' ? 'text-2xl' : 'text-xl'} ${claro ? 'text-gold-gradient' : 'text-[#2A0E22]'}`}>
+        <span className={`font-editorial font-semibold tracking-[0.02em] ${compact ? 'text-xl' : 'text-[1.45rem]'} ${claro ? 'text-[#FAF8F6]' : 'text-[#1A1416]'}`}>
           YariApp
         </span>
-        <span className={`text-[10px] font-semibold uppercase tracking-[0.14em] mt-0.5 ${claro ? 'text-[#E5CBBF]/80' : 'text-[#8C6A7B]'}`}>
-          Beauty Academy
-        </span>
+        {!compact && (
+          <span className={`text-[9px] font-medium uppercase tracking-[0.22em] mt-0.5 ${claro ? 'text-[#CBBFB8]' : 'text-[#877B7F]'}`}>
+            Beauty Academy
+          </span>
+        )}
       </span>
     </span>
   );
@@ -28,8 +29,12 @@ export default function Layout({ children }) {
     perfil, enDemo, config, cursos, compras, retiros,
     toastMsg, activarDemo, reiniciarDemo, salirDemo, cerrarSesion
   } = useApp();
-  const [menuMovil, setMenuMovil] = useState(false);
   const nav = useNavigate();
+  const loc = useLocation();
+  const modoApp = esApp();
+
+  // En pantalla de autenticación dentro de la APK, no renderizar barra ni footer (experiencia app nativa limpia)
+  const ocultarChrome = modoApp && !perfil && ['/entrar', '/registro', '/'].includes(loc.pathname);
 
   const pendientesAdmin =
     cursos.filter((c) => c.estado === 'en_revision').length +
@@ -37,236 +42,227 @@ export default function Layout({ children }) {
     retiros.filter((r) => r.estado === 'pendiente').length;
 
   const rutaPanel = perfil?.rol === 'admin' ? '/admin' : perfil?.rol === 'estilista' ? '/estilista' : '/mi-cuenta';
-  const labelPanel = perfil?.rol === 'admin' ? 'Admin' : perfil?.rol === 'estilista' ? 'Mi Estudio' : 'Mis Cursos';
+  const labelPanel = perfil?.rol === 'admin' ? 'Admin' : perfil?.rol === 'estilista' ? 'Estudio' : 'Mis cursos';
+  const IconoPanel = perfil?.rol === 'admin' ? ShieldCheck : perfil?.rol === 'estilista' ? Scissors : GraduationCap;
 
-  const navClass = ({ isActive }) =>
-    `text-sm font-semibold transition-colors px-3 py-1.5 rounded-full ${
-      isActive ? 'bg-[#2A0E22] text-[#F9E3C2]' : 'text-[#4D3041] hover:bg-[#F4E7E0]'
+  const navLinkCls = ({ isActive }) =>
+    `text-[13px] font-medium transition-colors ${
+      isActive ? 'text-[#1A1416] font-semibold' : 'text-[#6F6568] hover:text-[#1A1416]'
     }`;
 
+  // 4 pestañas uniformes y exactas para la barra inferior móvil / APK (25% cada una, CERO desborde)
+  const tabsInferiores = perfil
+    ? [
+        { to: '/catalogo', icon: Compass, label: 'Explorar' },
+        { to: '/estilistas', icon: Scissors, label: 'Estilistas' },
+        { to: rutaPanel, icon: IconoPanel, label: labelPanel, badge: perfil.rol === 'admin' ? pendientesAdmin : 0 },
+        { to: perfil.rol === 'usuario' ? '/mi-cuenta?tab=perfil' : rutaPanel, icon: User, label: 'Cuenta', exact: true }
+      ]
+    : [
+        { to: '/', icon: Compass, label: 'Inicio', exact: true },
+        { to: '/catalogo', icon: Search, label: 'Cursos' },
+        { to: '/estilistas', icon: Scissors, label: 'Estilistas' },
+        { to: '/entrar', icon: User, label: 'Entrar' }
+      ];
+
+  if (ocultarChrome) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F6] flex flex-col">
+        <main className="flex-1 flex flex-col">{children}</main>
+        {toastMsg && <Toast toastMsg={toastMsg} />}
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FCF9F7] safe-pb">
-      {/* Banner superior promocional o de Modo Demo */}
-      {enDemo ? (
-        <div className="no-print bg-[#2A0E22] text-[#F8E7D2] text-xs px-3 py-2 border-b border-[#DDA96E]/25">
+    <div className={`min-h-screen flex flex-col bg-[#FAF8F6] ${modoApp ? 'app-pb' : 'safe-pb'}`}>
+      {/* Barra discreta solo cuando el usuario activó el Modo Demo */}
+      {enDemo && (
+        <div className="no-print bg-[#1A1416] text-[#F5EFEA] text-[11px] px-4 py-2 border-b border-white/10">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-[#E8BE87]" />
-              <span>Modo Demo interactivo activo</span>
-              <span className="hidden sm:inline text-[#D7BFC9] font-normal">· Cambia de rol en 1 clic para probar toda la app:</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-medium tracking-wide text-[#D7CBC5]">
+              Modo Demo interactivo
+            </span>
+            <div className="flex items-center gap-1.5">
               {[
-                ['admin', '👑 Admin', '/admin'],
-                ['estilista', '💅 Estilista', '/estilista'],
-                ['usuario', '🎓 Alumna', '/mi-cuenta']
+                ['admin', 'Admin', '/admin'],
+                ['estilista', 'Estilista', '/estilista'],
+                ['usuario', 'Alumna', '/mi-cuenta']
               ].map(([rol, label, to]) => (
                 <button
                   key={rol}
                   type="button"
                   onClick={() => { activarDemo(rol); nav(to); }}
-                  className={`px-2.5 py-1 rounded-full font-bold transition cursor-pointer ${
-                    perfil?.rol === rol
-                      ? 'bg-[#E5B982] text-[#240B1C]'
-                      : 'bg-white/10 text-[#F8E7D2] hover:bg-white/20'
+                  className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
+                    perfil?.rol === rol ? 'bg-[#FAF8F6] text-[#1A1416]' : 'bg-white/10 text-[#E5DBD6] hover:bg-white/20'
                   }`}
                 >
                   {label}
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={reiniciarDemo}
-                title="Restablecer datos demo"
-                className="p-1 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
+              <button type="button" onClick={reiniciarDemo} title="Reiniciar demo" className="p-1 rounded-md bg-white/10 hover:bg-white/20 cursor-pointer">
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => { salirDemo(); nav('/'); }}
-                className="px-2 py-1 rounded-full bg-[#B84A6A]/80 hover:bg-[#B84A6A] text-white font-semibold cursor-pointer"
-              >
-                Salir Demo
+              <button type="button" onClick={() => { salirDemo(); nav(modoApp ? '/entrar' : '/'); }} className="px-2.5 py-1 rounded-md bg-[#B87B68] text-white font-semibold cursor-pointer">
+                Salir
               </button>
             </div>
           </div>
         </div>
-      ) : (
-        config?.bannerPromo && (
-          <div className="no-print bg-[#2A0E22] text-[#F4D9B2] text-xs text-center px-3 py-1.5 font-medium tracking-wide">
-            {config.bannerPromo}
-          </div>
-        )
       )}
 
-      {/* Navbar principal */}
-      <header className="no-print sticky top-0 z-40 bg-[#FCF9F7]/92 backdrop-blur-md border-b border-[#EFE2DA]">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <Link to="/" className="shrink-0"><Marca /></Link>
+      {/* Header minimalista y uniforme (sin saturación) */}
+      <header className="no-print sticky top-0 z-40 bg-[#FAF8F6]/95 backdrop-blur-md border-b border-[#EAE2DC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-4">
+          <Link to={modoApp && perfil ? rutaPanel : '/'} className="shrink-0">
+            <Marca compact={modoApp} />
+          </Link>
 
-          <nav className="hidden md:flex items-center gap-1">
-            <NavLink to="/catalogo" className={navClass}>Cursos</NavLink>
-            <NavLink to="/estilistas" className={navClass}>Estilistas</NavLink>
-            <NavLink to="/instalar" className={navClass}>Instalar App</NavLink>
-            {perfil && (
-              <NavLink to={rutaPanel} className={navClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  {labelPanel}
-                  {perfil.rol === 'admin' && pendientesAdmin > 0 && (
-                    <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-[#B84A6A] text-white font-bold">
-                      {pendientesAdmin}
-                    </span>
-                  )}
-                </span>
-              </NavLink>
-            )}
-          </nav>
+          {/* Navegación limpia de escritorio (oculta en APK) */}
+          {!modoApp && (
+            <nav className="hidden md:flex items-center gap-7">
+              <NavLink to="/catalogo" className={navLinkCls}>Cursos</NavLink>
+              <NavLink to="/estilistas" className={navLinkCls}>Estilistas</NavLink>
+              <NavLink to="/instalar" className={navLinkCls}>App móvil</NavLink>
+              {perfil && (
+                <NavLink to={rutaPanel} className={navLinkCls}>
+                  <span className="inline-flex items-center gap-1.5">
+                    {labelPanel}
+                    {perfil.rol === 'admin' && pendientesAdmin > 0 && (
+                      <span className="w-5 h-5 rounded-full bg-[#B87B68] text-white text-[10px] font-bold inline-grid place-items-center">
+                        {pendientesAdmin}
+                      </span>
+                    )}
+                  </span>
+                </NavLink>
+              )}
+            </nav>
+          )}
 
-          <div className="flex items-center gap-2">
-            <span className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F7EFEA] text-[#5B204B] border border-[#EAD9CF]">
-              🇲🇽 México · MXN
-            </span>
-
+          {/* Acciones derechas limpias (máximo 2 elementos) */}
+          <div className="flex items-center gap-2 shrink-0">
             {perfil ? (
-              <div className="flex items-center gap-2">
+              <>
                 <Link
                   to={rutaPanel}
-                  className="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full bg-[#F7EFEA] hover:bg-[#EFE2DA] border border-[#E6D4C9] text-xs font-bold text-[#2A0E22] transition"
+                  className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white border border-[#E5DCD5] hover:border-[#CBBDB4] text-xs font-semibold text-[#1A1416] transition"
                 >
-                  <span className="w-6 h-6 rounded-full bg-[#2A0E22] text-[#E8BE87] grid place-items-center text-[11px] font-bold uppercase">
+                  <span className="w-6 h-6 rounded-full bg-[#1A1416] text-[#FAF8F6] grid place-items-center text-[11px] font-semibold uppercase">
                     {(perfil.nombre || 'Y').slice(0, 1)}
                   </span>
                   <span className="hidden sm:inline max-w-[110px] truncate">{perfil.nombre?.split(' ')[0]}</span>
                 </Link>
                 <button
                   type="button"
-                  onClick={() => { cerrarSesion(); nav('/'); }}
+                  onClick={() => { cerrarSesion(); nav(modoApp ? '/entrar' : '/'); }}
                   title="Cerrar sesión"
-                  className="p-2 rounded-full text-[#7A596A] hover:bg-[#F4E7E0] hover:text-[#2A0E22] cursor-pointer"
+                  className="p-2 rounded-full text-[#6F6568] hover:bg-[#EFE7E1] hover:text-[#1A1416] cursor-pointer transition"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4" strokeWidth={1.7} />
                 </button>
-              </div>
+              </>
             ) : (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => { activarDemo('admin'); nav('/admin'); }}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-[#D4A373] bg-[#FAF0E2] text-[#4A1C37] hover:bg-[#F5E3C8] cursor-pointer transition"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#B77E42]" /> Probar Demo
-                </button>
-                <Link to="/entrar" className="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#2A0E22] hover:bg-[#F4E7E0] transition">
-                  Entrar
+              <>
+                <Link to="/entrar" className="px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-[#1A1416] hover:text-[#B87B68] transition">
+                  Iniciar sesión
                 </Link>
-                <Link to="/registro" className="btn-plum px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm">
+                <Link to="/registro" className="btn-primary px-4 py-2 rounded-full text-xs sm:text-[13px]">
                   Crear cuenta
                 </Link>
-              </div>
+              </>
             )}
-
-            <button
-              type="button"
-              onClick={() => setMenuMovil((v) => !v)}
-              className="md:hidden p-2 rounded-xl text-[#2A0E22] hover:bg-[#F4E7E0]"
-              aria-label="Menú"
-            >
-              {menuMovil ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
           </div>
         </div>
-
-        {/* Menú desplegable móvil */}
-        {menuMovil && (
-          <div className="md:hidden border-t border-[#EFE2DA] bg-white px-4 py-3 space-y-2 shadow-lg">
-            <Link to="/catalogo" onClick={() => setMenuMovil(false)} className="block py-2 text-sm font-semibold text-[#2A0E22]">📚 Explorar cursos</Link>
-            <Link to="/estilistas" onClick={() => setMenuMovil(false)} className="block py-2 text-sm font-semibold text-[#2A0E22]">💅 Directorio de estilistas</Link>
-            <Link to="/instalar" onClick={() => setMenuMovil(false)} className="block py-2 text-sm font-semibold text-[#2A0E22]">📲 Instalar App en el teléfono</Link>
-            {!perfil && (
-              <div className="pt-2 border-t border-[#F0E3DB] flex flex-wrap gap-2">
-                <button type="button" onClick={() => { activarDemo('admin'); setMenuMovil(false); nav('/admin'); }} className="px-3 py-1.5 rounded-full bg-[#2A0E22] text-[#E8BE87] text-xs font-bold">👑 Demo Admin</button>
-                <button type="button" onClick={() => { activarDemo('estilista'); setMenuMovil(false); nav('/estilista'); }} className="px-3 py-1.5 rounded-full bg-[#F7EFEA] text-[#2A0E22] text-xs font-bold">💅 Demo Estilista</button>
-                <button type="button" onClick={() => { activarDemo('usuario'); setMenuMovil(false); nav('/mi-cuenta'); }} className="px-3 py-1.5 rounded-full bg-[#F7EFEA] text-[#2A0E22] text-xs font-bold">🎓 Demo Alumna</button>
-              </div>
-            )}
-          </div>
-        )}
       </header>
 
-      {/* Contenido principal */}
-      <main className="flex-1">{children}</main>
+      {/* Contenido */}
+      <main className="flex-1 w-full overflow-x-hidden">{children}</main>
 
-      {/* Footer editorial */}
-      <footer className="no-print bg-[#210A1A] text-[#DFC8D2] mt-16 border-t border-[#DDA96E]/20">
-        <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="md:col-span-2 space-y-3">
-            <Marca claro size="lg" />
-            <p className="text-sm text-[#CBB2BE] max-w-md leading-relaxed">
-              Marketplace líder de formación profesional en belleza en México. Conectamos a estilistas maestras en uñas, pestañas, cejas, cabello, maquillaje y estética con alumnas de toda la República Mexicana.
-            </p>
-            <div className="inline-flex items-center gap-2 text-xs text-[#E5B982] bg-white/5 px-3 py-1.5 rounded-full border border-[#E5B982]/25">
-              <span>🇲🇽 Pagos seguros en MXN:</span>
-              <b>SPEI · OXXO · Mercado Pago · PayPal</b>
+      {/* Footer solo en Web (nunca dentro de la APK nativa) */}
+      {!modoApp && (
+        <footer className="no-print bg-[#1A1416] text-[#C9BFC2] mt-20">
+          <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+            <div className="md:col-span-5 space-y-4">
+              <Marca claro />
+              <p className="text-sm text-[#A99EA2] max-w-sm leading-relaxed">
+                Plataforma mexicana de formación profesional en belleza. Cursos curados y certificados en uñas, pestañas, cejas, colorimetría, maquillaje y estética.
+              </p>
+              <div className="text-xs text-[#C68B77] font-medium tracking-wide">
+                México · MXN · SPEI · OXXO · Mercado Pago · PayPal
+              </div>
+            </div>
+            <div className="md:col-span-2 space-y-2.5 text-sm">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D8185] mb-3">Academia</div>
+              <Link to="/catalogo" className="block hover:text-white transition">Catálogo</Link>
+              <Link to="/estilistas" className="block hover:text-white transition">Estilistas</Link>
+              <Link to="/registro?rol=estilista" className="block hover:text-white transition">Enseñar cursos</Link>
+            </div>
+            <div className="md:col-span-2 space-y-2.5 text-sm">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D8185] mb-3">Aplicación</div>
+              <Link to="/instalar" className="inline-flex items-center gap-1.5 hover:text-white transition">
+                <Download className="w-3.5 h-3.5" /> App móvil
+              </Link>
+              <a href={`https://wa.me/${String(config?.whatsapp || '525548219034').replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="block hover:text-white transition">
+                Soporte WhatsApp
+              </a>
+            </div>
+            <div className="md:col-span-3 space-y-2.5 text-sm">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D8185] mb-3">Vista previa interactiva</div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => { activarDemo('admin'); nav('/admin'); }} className="px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-xs text-white cursor-pointer transition">Demo Admin</button>
+                <button type="button" onClick={() => { activarDemo('estilista'); nav('/estilista'); }} className="px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-xs text-white cursor-pointer transition">Demo Estilista</button>
+                <button type="button" onClick={() => { activarDemo('usuario'); nav('/mi-cuenta'); }} className="px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-xs text-white cursor-pointer transition">Demo Alumna</button>
+              </div>
             </div>
           </div>
-          <div className="space-y-2 text-sm">
-            <div className="text-xs font-bold uppercase tracking-widest text-[#E5B982] mb-2">Explorar</div>
-            <Link to="/catalogo" className="block hover:text-white">Todos los cursos</Link>
-            <Link to="/estilistas" className="block hover:text-white">Estilistas verificadas</Link>
-            <Link to="/registro?rol=estilista" className="block hover:text-white">Enseña y vende tus cursos</Link>
-            <Link to="/instalar" className="block hover:text-white">Instalar app en el teléfono</Link>
+          <div className="border-t border-white/10 py-5 text-center text-xs text-[#7D7276]">
+            © {new Date().getFullYear()} YariApp México · Todos los derechos reservados
           </div>
-          <div className="space-y-2 text-sm">
-            <div className="text-xs font-bold uppercase tracking-widest text-[#E5B982] mb-2">Accesos rápidos</div>
-            <button type="button" onClick={() => { activarDemo('admin'); nav('/admin'); }} className="block text-left hover:text-white cursor-pointer">Demo Panel Admin</button>
-            <button type="button" onClick={() => { activarDemo('estilista'); nav('/estilista'); }} className="block text-left hover:text-white cursor-pointer">Demo Panel Estilista</button>
-            <button type="button" onClick={() => { activarDemo('usuario'); nav('/mi-cuenta'); }} className="block text-left hover:text-white cursor-pointer">Demo Alumna / Aula</button>
-            <a href={`https://wa.me/${String(config?.whatsapp || '525548219034').replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="block hover:text-white">Soporte WhatsApp</a>
-          </div>
-        </div>
-        <div className="border-t border-white/10 py-4 text-center text-xs text-[#A58997]">
-          © {new Date().getFullYear()} {config?.nombreApp || 'YariApp'} · Todos los derechos reservados · Plataforma de Belleza Profesional
-        </div>
-      </footer>
+        </footer>
+      )}
 
-      {/* Barra de navegación inferior fija en móviles (estilo app nativa) */}
-      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#EFE2DA] px-2 py-1.5 flex items-center justify-around shadow-[0_-6px_20px_rgba(42,14,34,0.06)]">
-        {[
-          ['/', Home, 'Inicio'],
-          ['/catalogo', Search, 'Cursos'],
-          ['/estilistas', Scissors, 'Estilistas'],
-          [perfil ? rutaPanel : '/entrar', perfil?.rol === 'admin' ? ShieldCheck : perfil?.rol === 'estilista' ? Sparkles : perfil ? GraduationCap : User, perfil ? labelPanel : 'Entrar'],
-          ['/instalar', Download, 'App']
-        ].map(([to, Icon, label]) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-bold transition ${
-                isActive ? 'text-[#2A0E22] bg-[#FAF0E2]' : 'text-[#8C6A7B]'
-              }`
-            }
-          >
-            <Icon className="w-4 h-4" />
-            <span>{label}</span>
-          </NavLink>
-        ))}
+      {/* Barra inferior uniforme fija (4 columnas iguales, CERO desplazamiento lateral) */}
+      <nav className={`no-print ${modoApp ? 'grid' : 'grid md:hidden'} fixed bottom-0 inset-x-0 z-40 grid-cols-4 bg-white/95 backdrop-blur-md border-t border-[#EAE2DC] h-16 pb-[env(safe-area-inset-bottom,0px)]`}>
+        {tabsInferiores.map(({ to, icon: Icon, label, badge, exact }) => {
+          const active = exact ? loc.pathname === to.split('?')[0] : loc.pathname.startsWith(to.split('?')[0]);
+          return (
+            <Link
+              key={label}
+              to={to}
+              className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
+                active ? 'text-[#1A1416] font-semibold' : 'text-[#8C8084]'
+              }`}
+            >
+              {active && <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-[#1A1416]" />}
+              <span className="relative">
+                <Icon className="w-5 h-5" strokeWidth={active ? 2 : 1.6} />
+                {badge > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B87B68] text-white text-[9px] font-bold grid place-items-center">
+                    {badge}
+                  </span>
+                )}
+              </span>
+              <span className="truncate max-w-full px-1">{label}</span>
+            </Link>
+          );
+        })}
       </nav>
 
-      {/* Toast flotante */}
-      {toastMsg && (
-        <div className="no-print fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex justify-center md:justify-end pointer-events-none">
-          <div className={`px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold border max-w-md ${
-            toastMsg.tipo === 'warn'
-              ? 'bg-[#FFF5E0] text-[#7A4A00] border-[#F2C86B]'
-              : 'bg-[#2A0E22] text-[#FFF3E0] border-[#DDA96E]/40'
-          }`}>
-            {toastMsg.texto}
-          </div>
-        </div>
-      )}
+      {toastMsg && <Toast toastMsg={toastMsg} />}
+    </div>
+  );
+}
+
+function Toast({ toastMsg }) {
+  return (
+    <div className="no-print fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex justify-center md:justify-end pointer-events-none">
+      <div className={`px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium border max-w-sm ${
+        toastMsg.tipo === 'warn'
+          ? 'bg-[#FFF8EC] text-[#7A4B10] border-[#E8CFA1]'
+          : 'bg-[#1A1416] text-[#FAF8F6] border-white/10'
+      }`}>
+        {toastMsg.texto}
+      </div>
     </div>
   );
 }

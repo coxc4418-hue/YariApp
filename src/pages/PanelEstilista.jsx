@@ -8,13 +8,6 @@ import { useApp } from '../lib/store.jsx';
 import CursoFormModal from '../components/CursoFormModal.jsx';
 import { mxn, fecha, comprimirImagen, ESTADOS_MX } from '../lib/utils.js';
 
-const BADGE_EST = {
-  aprobado: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  en_revision: 'bg-amber-50 text-amber-800 border-amber-200',
-  rechazado: 'bg-rose-50 text-rose-700 border-rose-200',
-  borrador: 'bg-slate-100 text-slate-600 border-slate-200'
-};
-
 export default function PanelEstilista() {
   const {
     perfil, cursos, compras, retiros, config,
@@ -22,7 +15,7 @@ export default function PanelEstilista() {
   } = useApp();
 
   const [tab, setTab] = useState('cursos');
-  const [modalCurso, setModalCurso] = useState(null); // null | 'nuevo' | cursoObj
+  const [modalCurso, setModalCurso] = useState(null);
   const [retiroMonto, setRetiroMonto] = useState('');
   const [retiroMetodo, setRetiroMetodo] = useState('Transferencia SPEI');
   const [retiroDatos, setRetiroDatos] = useState(() => perfil?.datosPago || '');
@@ -36,7 +29,7 @@ export default function PanelEstilista() {
     telefono: perfil?.telefono || '',
     instagram: perfil?.instagram || '',
     ciudad: perfil?.ciudad || '',
-    estado: perfil?.estado || '',
+    estado: perfil?.estado || 'Ciudad de México',
     foto: perfil?.foto || '',
     datosPago: perfil?.datosPago || ''
   }));
@@ -90,123 +83,106 @@ export default function PanelEstilista() {
     setRetiroMonto('');
   }
 
+  const tabs = [
+    ['cursos', BookOpen, 'Cursos'],
+    ['ventas', Users, 'Ventas'],
+    ['retiros', Wallet, 'Retiros'],
+    ['perfil', User, 'Perfil']
+  ];
+
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 space-y-6">
-      {/* Cabecera */}
-      <div className="bg-luxury rounded-3xl p-6 sm:p-8 text-white flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <img src={perfil.foto || '/img/cat-unas.jpg'} alt={perfil.nombre} className="w-16 h-16 rounded-2xl object-cover border-2 border-[#E8BE87]" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#EAE2DC]">
+        <div className="flex items-center gap-3.5">
+          <img src={perfil.foto || '/img/cat-unas.jpg'} alt={perfil.nombre} className="w-14 h-14 rounded-2xl object-cover shrink-0" />
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#E8BE87]">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B87B68]">
               <span>Panel de Estilista</span>
-              {perfil.verificado && <BadgeCheck className="w-4 h-4" />}
+              {perfil.verificado && <BadgeCheck className="w-3.5 h-3.5" />}
             </div>
-            <h1 className="font-editorial text-3xl font-bold">{perfil.nombre}</h1>
-            <div className="text-xs text-[#DFC8D2]">{perfil.estudio || perfil.especialidad || 'Instructora YariApp'} · Comisión plataforma: {config.comisionPct ?? 15}%</div>
+            <h1 className="font-editorial text-3xl font-medium text-[#1A1416]">{perfil.nombre}</h1>
+            <div className="text-xs text-[#7D7175]">{perfil.estudio || perfil.especialidad || 'Instructora YariApp'} · Comisión {config.comisionPct ?? 15}%</div>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalCurso('nuevo')}
-          className="btn-gold px-5 py-3 rounded-2xl text-sm inline-flex items-center gap-2 cursor-pointer"
-        >
+        <button type="button" onClick={() => setModalCurso('nuevo')} className="btn-primary px-5 py-3 rounded-xl text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
           <Plus className="w-4 h-4" /> Subir nuevo curso
         </button>
       </div>
 
-      {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPIs uniformes 2x2 / 4 */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         {[
-          ['Cursos publicados', misCursos.filter((c) => c.estado === 'aprobado').length, BookOpen],
+          ['Publicados', misCursos.filter((c) => c.estado === 'aprobado').length, BookOpen],
           ['En revisión', misCursos.filter((c) => c.estado === 'en_revision').length, Clock],
-          ['Alumnas inscritas', ventasAprob.length, Users],
-          ['Saldo disponible', mxn(disponible), DollarSign]
+          ['Alumnas', ventasAprob.length, Users],
+          ['Disponible', mxn(disponible), DollarSign]
         ].map(([k, v, Icon]) => (
-          <div key={k} className="card-editorial p-5">
-            <div className="flex items-center justify-between text-xs font-bold text-[#7D5C6E]">
+          <div key={k} className="surface p-4">
+            <div className="flex items-center justify-between text-[11px] font-medium text-[#7D7175]">
               <span>{k}</span>
-              <Icon className="w-4 h-4 text-[#B84A6A]" />
+              <Icon className="w-4 h-4 text-[#B87B68]" strokeWidth={1.6} />
             </div>
-            <div className="font-editorial text-3xl font-bold text-[#2A0E22] mt-1">{v}</div>
+            <div className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1A1416] mt-1">{v}</div>
           </div>
         ))}
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {[
-          ['cursos', BookOpen, `Mis Cursos (${misCursos.length})`],
-          ['ventas', Users, `Ventas y Alumnas (${misVentas.length})`],
-          ['retiros', Wallet, `Ingresos y Retiros`],
-          ['perfil', User, 'Perfil Público']
-        ].map(([id, Icon, label]) => (
+      {/* Tabs uniformes en 4 columnas iguales (CERO scroll lateral) */}
+      <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#F4ECE7] max-w-xl">
+        {tabs.map(([id, Icon, label]) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`px-4 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition ${
-              tab === id ? 'bg-[#2A0E22] text-[#F6DFBA]' : 'bg-white border border-[#EFE2DA] text-[#5A394C] hover:bg-[#FAF0E2]'
+            className={`py-2.5 px-2 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
+              tab === id ? 'bg-white text-[#1A1416] shadow-sm' : 'text-[#6F6568]'
             }`}
           >
-            <Icon className="w-4 h-4" /> {label}
+            <Icon className="w-3.5 h-3.5 hidden sm:inline" strokeWidth={1.7} />
+            <span>{label}</span>
           </button>
         ))}
       </div>
 
-      {/* TAB MIS CURSOS */}
       {tab === 'cursos' && (
         <div className="space-y-4">
-          <div className="p-3.5 rounded-2xl bg-[#FAF0E2] border border-[#E7C697] text-xs text-[#4A2238]">
-            💡 <b>Flujo de revisión:</b> Cuando creas o editas un curso, pasa automáticamente a <b>En revisión</b> para que el administrador de YariApp verifique calidad y temario antes de publicarlo.
+          <div className="surface-soft px-4 py-3 text-xs text-[#594F53]">
+            Los cursos nuevos o editados pasan automáticamente a <b>En revisión</b> para su aprobación administrativa antes de publicarse.
           </div>
 
           {misCursos.length === 0 ? (
-            <div className="card-editorial p-12 text-center space-y-3">
-              <div className="text-4xl">💅</div>
-              <h3 className="font-editorial text-2xl font-bold text-[#2A0E22]">Sube tu primer curso hoy</h3>
-              <p className="text-sm text-[#7D5C6E]">Comparte tu técnica de uñas, pestañas, cabello o maquillaje y fija tu propio precio en MXN.</p>
-              <button type="button" onClick={() => setModalCurso('nuevo')} className="btn-gold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
-                + Crear mi primer curso
-              </button>
+            <div className="surface p-10 text-center space-y-3">
+              <h3 className="font-editorial text-2xl font-medium text-[#1A1416]">Sube tu primer curso</h3>
+              <p className="text-sm text-[#7D7175]">Comparte tu técnica y fija tu precio en pesos mexicanos (MXN).</p>
+              <button type="button" onClick={() => setModalCurso('nuevo')} className="btn-primary px-5 py-2.5 rounded-xl text-xs cursor-pointer">Crear curso</button>
             </div>
           ) : (
             <div className="space-y-3">
               {misCursos.map((c) => (
-                <div key={c.id} className="card-editorial p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <img src={c.portada || '/img/cat-unas.jpg'} alt={c.titulo} className="w-full sm:w-32 h-24 rounded-xl object-cover shrink-0" />
+                <div key={c.id} className="surface p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+                  <img src={c.portada || '/img/cat-unas.jpg'} alt={c.titulo} className="w-full sm:w-28 h-24 sm:h-20 rounded-xl object-cover shrink-0" />
                   <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${BADGE_EST[c.estado] || BADGE_EST.borrador}`}>
-                        {c.estado === 'aprobado' ? '✓ Publicado' : c.estado === 'en_revision' ? '⏳ En revisión' : c.estado === 'rechazado' ? '✕ Requiere cambios' : 'Borrador'}
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#F4ECE7] font-semibold text-[#1A1416]">
+                        {c.estado === 'aprobado' ? 'Publicado' : c.estado === 'en_revision' ? 'En revisión' : c.estado === 'rechazado' ? 'Con cambios' : 'Borrador'}
                       </span>
-                      <span className="text-xs font-bold text-[#2A0E22]">{mxn(c.precioMxn)}</span>
-                      <span className="text-xs text-[#8C6A7B]">· {c.ventasCount || 0} ventas</span>
+                      <span className="font-bold text-[#1A1416]">{mxn(c.precioMxn)}</span>
+                      <span className="text-[#877B7F]">· {c.ventasCount || 0} ventas</span>
                     </div>
-                    <h3 className="font-editorial text-xl font-bold text-[#2A0E22] truncate">{c.titulo}</h3>
+                    <h3 className="font-editorial text-xl font-semibold text-[#1A1416] truncate">{c.titulo}</h3>
                     {c.estado === 'rechazado' && c.motivoRechazo && (
-                      <div className="flex items-start gap-1.5 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2 mt-1">
+                      <div className="flex items-start gap-1.5 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2 mt-1">
                         <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                        <span><b>Observación del Admin:</b> {c.motivoRechazo}</span>
+                        <span><b>Observación:</b> {c.motivoRechazo}</span>
                       </div>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                    <Link to={`/curso/${c.id}`} className="px-3 py-2 rounded-xl border border-[#E7D6CC] text-xs font-bold text-[#2A0E22] hover:bg-[#FAF5F2]">
-                      Ver
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setModalCurso(c)}
-                      className="px-3 py-2 rounded-xl bg-[#FAF0E2] hover:bg-[#E8BE87] text-xs font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer"
-                    >
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link to={`/curso/${c.id}`} className="btn-outline px-3 py-2 rounded-lg text-xs">Ver</Link>
+                    <button type="button" onClick={() => setModalCurso(c)} className="btn-outline px-3 py-2 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer">
                       <Edit3 className="w-3.5 h-3.5" /> Editar
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => { if (confirm('¿Eliminar este curso permanentemente?')) eliminarCurso(c.id); }}
-                      className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 cursor-pointer"
-                      title="Eliminar curso"
-                    >
+                    <button type="button" onClick={() => { if (confirm('¿Eliminar este curso?')) eliminarCurso(c.id); }} className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -217,23 +193,20 @@ export default function PanelEstilista() {
         </div>
       )}
 
-      {/* TAB VENTAS */}
       {tab === 'ventas' && (
-        <div className="card-editorial p-5">
-          <h2 className="font-editorial text-2xl font-bold text-[#2A0E22] mb-4">Alumnas y ventas de tus cursos</h2>
-          {misVentas.length === 0 ? (
-            <p className="text-sm text-[#7D5C6E]">Aún no tienes ventas registradas.</p>
-          ) : (
-            <div className="divide-y divide-[#F3E8E1]">
+        <div className="surface p-5">
+          <h2 className="font-editorial text-2xl font-medium text-[#1A1416] mb-4">Alumnas y ventas</h2>
+          {misVentas.length === 0 ? <p className="text-sm text-[#7D7175]">Aún no tienes ventas registradas.</p> : (
+            <div className="divide-y divide-[#F1E9E3]">
               {misVentas.map((v) => (
                 <div key={v.id} className="py-3.5 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="font-bold text-sm text-[#2A0E22]">{v.usuarioNombre} <span className="text-xs font-normal text-[#7D5C6E]">· {v.usuarioEmail}</span></div>
-                    <div className="text-xs text-[#6B4E5E]">{v.cursoTitulo} · {fecha(v.creadoEn)}</div>
+                    <div className="font-semibold text-sm text-[#1A1416]">{v.usuarioNombre}</div>
+                    <div className="text-xs text-[#7D7175]">{v.cursoTitulo} · {fecha(v.creadoEn)}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-extrabold text-emerald-700">+{mxn(v.netoEstilistaMxn)} neto</div>
-                    <div className="text-[11px] text-[#8C6A7B]">Venta {mxn(v.montoMxn)} · {v.estado}</div>
+                    <div className="text-sm font-bold text-emerald-700">+{mxn(v.netoEstilistaMxn)} neto</div>
+                    <div className="text-[11px] text-[#8A7D81]">Venta {mxn(v.montoMxn)} · {v.estado}</div>
                   </div>
                 </div>
               ))}
@@ -242,56 +215,38 @@ export default function PanelEstilista() {
         </div>
       )}
 
-      {/* TAB RETIROS */}
       {tab === 'retiros' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <form onSubmit={pedirRetiro} className="lg:col-span-5 card-editorial p-6 space-y-4">
-            <h2 className="font-editorial text-2xl font-bold text-[#2A0E22]">Solicitar retiro de ganancias</h2>
-            <div className="p-4 rounded-2xl bg-[#FAF0E2] border border-[#E5C69A]">
-              <div className="text-xs font-semibold text-[#5A394C]">Saldo disponible para retirar</div>
-              <div className="font-editorial text-3xl font-bold text-[#2A0E22]">{mxn(disponible)}</div>
-              <div className="text-[11px] text-[#7D5C6E]">Ganancias netas totales: {mxn(totalNeto)}</div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form onSubmit={pedirRetiro} className="lg:col-span-5 surface p-5 space-y-4">
+            <h2 className="font-editorial text-2xl font-medium text-[#1A1416]">Solicitar retiro</h2>
+            <div className="surface-soft p-4">
+              <div className="text-xs text-[#6F6568]">Saldo disponible</div>
+              <div className="font-editorial text-3xl font-semibold text-[#1A1416]">{mxn(disponible)}</div>
+              <div className="text-[11px] text-[#877B7F]">Total ganado: {mxn(totalNeto)}</div>
             </div>
+            <div><label className="block text-xs font-semibold mb-1">Monto (MXN)</label><input className="input-yari" type="number" min="10" step="10" max={disponible} value={retiroMonto} onChange={(e) => setRetiroMonto(e.target.value)} required /></div>
             <div>
-              <label className="block text-xs font-bold text-[#4A263A] mb-1">Monto a retirar (MXN)</label>
-              <input className="input-yari" type="number" min="10" step="10" max={disponible} value={retiroMonto} onChange={(e) => setRetiroMonto(e.target.value)} placeholder="Ej. 500" required />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-[#4A263A] mb-1">Método de cobro</label>
+              <label className="block text-xs font-semibold mb-1">Método</label>
               <select className="input-yari" value={retiroMetodo} onChange={(e) => setRetiroMetodo(e.target.value)}>
                 <option>Transferencia SPEI</option>
                 <option>Mercado Pago</option>
                 <option>PayPal</option>
               </select>
             </div>
-            <div>
-              <label className="block text-xs font-bold text-[#4A263A] mb-1">Tus datos para recibir el depósito</label>
-              <input className="input-yari" value={retiroDatos} onChange={(e) => setRetiroDatos(e.target.value)} placeholder="Banco, CLABE 18 dígitos y nombre titular" required />
-            </div>
-            <button type="submit" disabled={disponible <= 0} className="btn-gold w-full py-3 rounded-xl text-sm cursor-pointer disabled:opacity-50">
-              Solicitar liquidación
-            </button>
+            <div><label className="block text-xs font-semibold mb-1">CLABE o datos de cuenta</label><input className="input-yari" value={retiroDatos} onChange={(e) => setRetiroDatos(e.target.value)} required /></div>
+            <button type="submit" disabled={disponible <= 0} className="btn-primary w-full py-3 rounded-xl text-xs cursor-pointer disabled:opacity-40">Solicitar liquidación</button>
           </form>
-
-          <div className="lg:col-span-7 card-editorial p-6">
-            <h2 className="font-editorial text-2xl font-bold text-[#2A0E22] mb-4">Historial de retiros</h2>
-            {misRetiros.length === 0 ? (
-              <p className="text-sm text-[#7D5C6E]">No has solicitado retiros todavía.</p>
-            ) : (
-              <div className="divide-y divide-[#F3E8E1]">
+          <div className="lg:col-span-7 surface p-5">
+            <h2 className="font-editorial text-2xl font-medium text-[#1A1416] mb-4">Historial de retiros</h2>
+            {misRetiros.length === 0 ? <p className="text-sm text-[#7D7175]">Sin retiros solicitados.</p> : (
+              <div className="divide-y divide-[#F1E9E3]">
                 {misRetiros.map((r) => (
                   <div key={r.id} className="py-3 flex items-center justify-between gap-3">
                     <div>
-                      <div className="font-bold text-sm text-[#2A0E22]">{mxn(r.montoMxn)} · {r.metodo}</div>
-                      <div className="text-xs text-[#7D5C6E]">{r.datosPago} · {fecha(r.creadoEn)}</div>
+                      <div className="font-semibold text-sm text-[#1A1416]">{mxn(r.montoMxn)} · {r.metodo}</div>
+                      <div className="text-xs text-[#7D7175]">{r.datosPago} · {fecha(r.creadoEn)}</div>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                      r.estado === 'pagado' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : r.estado === 'rechazado' ? 'bg-rose-50 text-rose-700 border-rose-200'
-                          : 'bg-amber-50 text-amber-800 border-amber-200'
-                    }`}>
-                      {r.estado}
-                    </span>
+                    <span className="px-2.5 py-1 rounded-md bg-[#F4ECE7] text-xs font-semibold capitalize">{r.estado}</span>
                   </div>
                 ))}
               </div>
@@ -300,44 +255,38 @@ export default function PanelEstilista() {
         </div>
       )}
 
-      {/* TAB PERFIL PÚBLICO */}
       {tab === 'perfil' && (
-        <form onSubmit={guardarMiPerfil} className="card-editorial p-6 max-w-2xl space-y-4">
-          <h2 className="font-editorial text-2xl font-bold text-[#2A0E22]">Tu Perfil Público de Estilista</h2>
+        <form onSubmit={guardarMiPerfil} className="surface p-6 max-w-2xl space-y-4">
+          <h2 className="font-editorial text-2xl font-medium text-[#1A1416]">Perfil público</h2>
           <div className="flex items-center gap-4">
-            <img src={pf.foto || '/img/cat-unas.jpg'} alt="Avatar" className="w-16 h-16 rounded-2xl object-cover border-2 border-[#DDA96E]" />
-            <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF0E2] hover:bg-[#E8BE87] text-xs font-bold text-[#2A0E22] cursor-pointer">
+            <img src={pf.foto || '/img/cat-unas.jpg'} alt="Avatar" className="w-16 h-16 rounded-2xl object-cover" />
+            <label className="btn-outline px-3.5 py-2 rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer">
               <Upload className="w-3.5 h-3.5" /> Cambiar foto
               <input type="file" accept="image/*" hidden onChange={subirFoto} />
             </label>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Nombre público</label><input className="input-yari" value={pf.nombre} onChange={(e) => setPf({ ...pf, nombre: e.target.value })} /></div>
-            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Nombre de tu estudio</label><input className="input-yari" value={pf.estudio} onChange={(e) => setPf({ ...pf, estudio: e.target.value })} /></div>
-            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Título / Especialidad</label><input className="input-yari" value={pf.especialidad} onChange={(e) => setPf({ ...pf, especialidad: e.target.value })} /></div>
-            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Instagram</label><input className="input-yari" value={pf.instagram} onChange={(e) => setPf({ ...pf, instagram: e.target.value })} /></div>
-            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Teléfono / WhatsApp</label><input className="input-yari" value={pf.telefono} onChange={(e) => setPf({ ...pf, telefono: e.target.value })} /></div>
-            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Ciudad</label><input className="input-yari" value={pf.ciudad} onChange={(e) => setPf({ ...pf, ciudad: e.target.value })} /></div>
+            <div><label className="block text-xs font-semibold mb-1">Nombre público</label><input className="input-yari" value={pf.nombre} onChange={(e) => setPf({ ...pf, nombre: e.target.value })} /></div>
+            <div><label className="block text-xs font-semibold mb-1">Estudio</label><input className="input-yari" value={pf.estudio} onChange={(e) => setPf({ ...pf, estudio: e.target.value })} /></div>
+            <div><label className="block text-xs font-semibold mb-1">Especialidad</label><input className="input-yari" value={pf.especialidad} onChange={(e) => setPf({ ...pf, especialidad: e.target.value })} /></div>
+            <div><label className="block text-xs font-semibold mb-1">Instagram</label><input className="input-yari" value={pf.instagram} onChange={(e) => setPf({ ...pf, instagram: e.target.value })} /></div>
+            <div><label className="block text-xs font-semibold mb-1">Teléfono / WhatsApp</label><input className="input-yari" value={pf.telefono} onChange={(e) => setPf({ ...pf, telefono: e.target.value })} /></div>
+            <div><label className="block text-xs font-semibold mb-1">Ciudad</label><input className="input-yari" value={pf.ciudad} onChange={(e) => setPf({ ...pf, ciudad: e.target.value })} /></div>
             <div>
-              <label className="block text-xs font-bold text-[#4A263A] mb-1">Estado</label>
+              <label className="block text-xs font-semibold mb-1">Estado</label>
               <select className="input-yari" value={pf.estado} onChange={(e) => setPf({ ...pf, estado: e.target.value })}>
                 {ESTADOS_MX.map((e) => <option key={e}>{e}</option>)}
               </select>
             </div>
-            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Etiquetas (separadas por coma)</label><input className="input-yari" value={pf.especialidadesTexto} onChange={(e) => setPf({ ...pf, especialidadesTexto: e.target.value })} /></div>
+            <div><label className="block text-xs font-semibold mb-1">Etiquetas (coma)</label><input className="input-yari" value={pf.especialidadesTexto} onChange={(e) => setPf({ ...pf, especialidadesTexto: e.target.value })} /></div>
           </div>
-          <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Biografía profesional</label><textarea className="input-yari min-h-[84px]" value={pf.bio} onChange={(e) => setPf({ ...pf, bio: e.target.value })} /></div>
-          <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Datos de cobro predeterminados (CLABE SPEI / Mercado Pago / PayPal)</label><input className="input-yari" value={pf.datosPago} onChange={(e) => setPf({ ...pf, datosPago: e.target.value })} /></div>
-          <button type="submit" className="btn-gold px-6 py-2.5 rounded-xl text-sm cursor-pointer">Guardar perfil</button>
+          <div><label className="block text-xs font-semibold mb-1">Biografía</label><textarea className="input-yari min-h-[80px]" value={pf.bio} onChange={(e) => setPf({ ...pf, bio: e.target.value })} /></div>
+          <div><label className="block text-xs font-semibold mb-1">Datos de cobro (CLABE SPEI / Mercado Pago)</label><input className="input-yari" value={pf.datosPago} onChange={(e) => setPf({ ...pf, datosPago: e.target.value })} /></div>
+          <button type="submit" className="btn-primary px-6 py-2.5 rounded-xl text-xs cursor-pointer">Guardar perfil</button>
         </form>
       )}
 
-      {modalCurso && (
-        <CursoFormModal
-          cursoInicial={modalCurso === 'nuevo' ? null : modalCurso}
-          onClose={() => setModalCurso(null)}
-        />
-      )}
+      {modalCurso && <CursoFormModal cursoInicial={modalCurso === 'nuevo' ? null : modalCurso} onClose={() => setModalCurso(null)} />}
     </div>
   );
 }

@@ -22,7 +22,7 @@ export default function Estilistas() {
           <ArrowLeft className="w-4 h-4" /> Volver al directorio de estilistas
         </button>
 
-        <div className="bg-luxury rounded-3xl p-6 md:p-10 text-white flex flex-col md:flex-row gap-6 items-center md:items-start border border-[#E5B982]/30">
+        <div className="bg-[#1A1416] rounded-3xl p-6 md:p-10 text-white flex flex-col md:flex-row gap-6 items-center md:items-start">
           <img
             src={seleccionada.foto || '/img/cat-unas.jpg'}
             alt={seleccionada.nombre}
@@ -92,12 +92,12 @@ export default function Estilistas() {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#B84A6A]">Comunidad de maestras</span>
-          <h1 className="font-editorial text-4xl font-bold text-[#2A0E22] mt-1">Directorio de Estilistas</h1>
-          <p className="text-sm text-[#6B4E5E] mt-1">Especialistas en uñas, pestañas, cejas, cabello, maquillaje y estética compartiendo sus técnicas reales.</p>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B87B68]">Comunidad de maestras</span>
+          <h1 className="font-editorial text-4xl font-medium text-[#1A1416] mt-1">Directorio de Estilistas</h1>
+          <p className="text-sm text-[#6F6568] mt-1">Especialistas en uñas, pestañas, cejas, cabello, maquillaje y estética en todo México.</p>
         </div>
-        <Link to="/registro?rol=estilista" className="btn-gold px-5 py-2.5 rounded-full text-sm shrink-0 self-start md:self-auto">
-          ✨ Registrarme como estilista
+        <Link to="/registro?rol=estilista" className="btn-primary px-5 py-2.5 rounded-full text-xs shrink-0 self-start md:self-auto">
+          Registrarme como estilista
         </Link>
       </div>
 

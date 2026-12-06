@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import CursoCard from '../components/CursoCard.jsx';
 import { NIVELES, MODALIDADES } from '../lib/utils.js';
@@ -46,34 +46,39 @@ export default function Catalogo() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
       <div className="mb-8">
-        <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#B84A6A]">Marketplace YariApp</span>
-        <h1 className="font-editorial text-4xl font-bold text-[#2A0E22] mt-1">Catálogo de cursos profesionales</h1>
-        <p className="text-sm text-[#6B4E5E] mt-1">Filtra por especialidad, nivel o modalidad. Todos los cursos han sido revisados y aprobados.</p>
+        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B87B68]">Catálogo México</div>
+        <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#1A1416] mt-1">Cursos profesionales</h1>
       </div>
 
-      {/* Barra de filtros */}
-      <div className="card-editorial p-4 mb-6 space-y-4">
+      {/* Filtros limpios en grid uniforme (sin desborde lateral en móvil) */}
+      <div className="surface p-4 mb-6 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-5 relative">
-            <Search className="w-4 h-4 text-[#8C6A7B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="md:col-span-4 relative">
+            <Search className="w-4 h-4 text-[#8A7D81] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               className="input-yari pl-10"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar uñas, pedicure, cejas, balayage, estilista…"
+              placeholder="Buscar uñas, pestañas, balayage…"
             />
           </div>
-          <div className="md:col-span-2">
-            <select className="input-yari" value={nivel} onChange={(e) => setNivel(e.target.value)}>
-              <option value="todos">Todos los niveles</option>
-              {NIVELES.map((n) => <option key={n} value={n}>{n}</option>)}
+          <div className="md:col-span-3">
+            <select className="input-yari" value={cat} onChange={(e) => setCat(e.target.value)}>
+              <option value="todas">Todas las categorías ({aprobados.length})</option>
+              {categorias.filter((c) => c.activa !== false).map((c) => (
+                <option key={c.id} value={c.id}>{c.nombre}</option>
+              ))}
             </select>
           </div>
-          <div className="md:col-span-3">
+          <div className="grid grid-cols-2 md:col-span-3 gap-2">
+            <select className="input-yari" value={nivel} onChange={(e) => setNivel(e.target.value)}>
+              <option value="todos">Nivel</option>
+              {NIVELES.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
             <select className="input-yari" value={modalidad} onChange={(e) => setModalidad(e.target.value)}>
-              <option value="todas">Todas las modalidades</option>
+              <option value="todas">Modalidad</option>
               {MODALIDADES.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
           </div>
@@ -87,49 +92,21 @@ export default function Catalogo() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#7D5C6E] mr-1">
-            <SlidersHorizontal className="w-3.5 h-3.5" /> Categoría:
-          </span>
-          <button
-            type="button"
-            onClick={() => setCat('todas')}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
-              cat === 'todas' ? 'bg-[#2A0E22] text-[#F6DFBA]' : 'bg-[#FAF5F2] text-[#5B3B4D] hover:bg-[#F1E4DC]'
-            }`}
-          >
-            Todas ({aprobados.length})
-          </button>
-          {categorias.filter((c) => c.activa !== false).map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCat(c.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
-                cat === c.id ? 'bg-[#2A0E22] text-[#F6DFBA]' : 'bg-[#FAF5F2] text-[#5B3B4D] hover:bg-[#F1E4DC]'
-              }`}
-            >
-              {c.icono} {c.nombre}
-            </button>
-          ))}
-          {(q || cat !== 'todas' || nivel !== 'todos' || modalidad !== 'todas') && (
-            <button type="button" onClick={limpiar} className="inline-flex items-center gap-1 text-xs font-bold text-[#B84A6A] hover:underline ml-auto cursor-pointer">
+        {(q || cat !== 'todas' || nivel !== 'todos' || modalidad !== 'todas') && (
+          <div className="flex items-center justify-between pt-2 border-t border-[#F1E9E3] text-xs">
+            <span className="text-[#7D7175]">{lista.length} resultados encontrados</span>
+            <button type="button" onClick={limpiar} className="inline-flex items-center gap-1 font-semibold text-[#B87B68] hover:underline cursor-pointer">
               <X className="w-3.5 h-3.5" /> Limpiar filtros
             </button>
-          )}
-        </div>
-      </div>
-
-      <div className="text-xs font-semibold text-[#7D5C6E] mb-4">
-        Mostrando {lista.length} {lista.length === 1 ? 'curso' : 'cursos'}
+          </div>
+        )}
       </div>
 
       {lista.length === 0 ? (
-        <div className="card-editorial p-12 text-center space-y-3">
-          <div className="text-4xl">✨</div>
-          <h3 className="font-editorial text-2xl font-bold text-[#2A0E22]">No encontramos cursos con esos filtros</h3>
-          <p className="text-sm text-[#7D5C6E]">Prueba con otra palabra clave o explora todas las especialidades disponibles.</p>
-          <button type="button" onClick={limpiar} className="btn-gold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
+        <div className="surface p-12 text-center space-y-3">
+          <h3 className="font-editorial text-2xl font-medium text-[#1A1416]">Sin resultados</h3>
+          <p className="text-sm text-[#7D7175]">Prueba con otra búsqueda o explora todas las especialidades.</p>
+          <button type="button" onClick={limpiar} className="btn-primary px-6 py-2.5 rounded-full text-xs cursor-pointer">
             Ver todos los cursos
           </button>
         </div>

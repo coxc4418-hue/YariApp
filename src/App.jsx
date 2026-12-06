@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AppProvider } from './lib/store.jsx';
+import { AppProvider, useApp } from './lib/store.jsx';
+import { esApp } from './lib/native.js';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Catalogo from './pages/Catalogo.jsx';
@@ -19,6 +20,24 @@ function ScrollTop() {
   return null;
 }
 
+function Inicio() {
+  const { fbUser, perfil } = useApp();
+  if (esApp()) {
+    // En la APK nativa lo primero que ve el usuario sin sesión es la pantalla de Login/Registro
+    if (fbUser === undefined && !perfil) {
+      return (
+        <div className="min-h-screen bg-[#FAF8F6] grid place-items-center">
+          <img src="/logo.svg" alt="YariApp" className="w-16 h-16 rounded-2xl animate-pulse" />
+        </div>
+      );
+    }
+    if (!perfil) return <Navigate to="/entrar" replace />;
+    const dest = perfil.rol === 'admin' ? '/admin' : perfil.rol === 'estilista' ? '/estilista' : '/catalogo';
+    return <Navigate to={dest} replace />;
+  }
+  return <Home />;
+}
+
 export default function App() {
   return (
     <AppProvider>
@@ -26,7 +45,7 @@ export default function App() {
         <ScrollTop />
         <Layout>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Inicio />} />
             <Route path="/catalogo" element={<Catalogo />} />
             <Route path="/estilistas" element={<Estilistas />} />
             <Route path="/curso/:id" element={<CursoDetalle />} />

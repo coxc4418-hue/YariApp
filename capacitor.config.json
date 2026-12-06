@@ -3,7 +3,7 @@
   "appName": "YariApp",
   "webDir": "android-shell",
   "server": {
-    "url": "https://yariapp-mx.web.app",
+    "url": "https://yariapp-mx.web.app/entrar?app=1",
     "androidScheme": "https",
     "errorPath": "index.html",
     "allowNavigation": [
@@ -16,7 +16,7 @@
     ]
   },
   "android": {
-    "backgroundColor": "#2A0E22",
+    "backgroundColor": "#FAF8F6",
     "appendUserAgent": "YariAppMobile"
   }
 }

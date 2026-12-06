@@ -105,8 +105,8 @@ export default function CursoDetalle() {
 
   return (
     <div>
-      {/* Cabecera oscura del curso */}
-      <section className="bg-luxury text-white py-10 md:py-14">
+      {/* Cabecera editorial del curso */}
+      <section className="bg-[#1A1416] text-white py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 space-y-4">
             <Link to="/catalogo" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E8BE87] hover:underline">
