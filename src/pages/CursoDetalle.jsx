@@ -12,7 +12,7 @@ export default function CursoDetalle() {
   const nav = useNavigate();
   const {
     cursos, categorias, compras, resenas, perfil, config,
-    toggleFavorito, registrarCompra, crearResena, activarDemo, toast
+    toggleFavorito, registrarCompra, crearResena, toast
   } = useApp();
 
   const curso = cursos.find((c) => c.id === id);
@@ -194,16 +194,12 @@ export default function CursoDetalle() {
                   </button>
                 ) : (
                   <div className="space-y-2">
-                    <Link to="/registro" className="btn-gold w-full py-3.5 rounded-2xl text-sm flex items-center justify-center">
+                    <Link to="/registro" className="btn-primary w-full py-3.5 rounded-2xl text-sm flex items-center justify-center">
                       Crear cuenta e inscribirme
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => { activarDemo('usuario'); setModalPago(true); }}
-                      className="w-full py-2.5 rounded-xl bg-[#FAF0E2] hover:bg-[#F3E1C8] text-[#2A0E22] text-xs font-bold cursor-pointer"
-                    >
-                      ✨ Probar compra en Modo Demo
-                    </button>
+                    <Link to="/entrar" className="btn-outline w-full py-2.5 rounded-xl text-xs flex items-center justify-center">
+                      Ya tengo cuenta · Iniciar sesión
+                    </Link>
                   </div>
                 )}
 

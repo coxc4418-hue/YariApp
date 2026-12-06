@@ -31,11 +31,6 @@ CUENTAS REALES ACTIVAS EN PRODUCCIÓN (https://yariapp-mx.web.app/entrar)
    - Contraseña: YariAlumna2026!
    - Ruta:       https://yariapp-mx.web.app/mi-cuenta
 
-MODO DEMO SIN REGISTRO
-----------------------
-También disponible en https://yariapp-mx.web.app/entrar (botones Admin / Estilista / Alumna)
-para mostrar la plataforma sin modificar datos reales.
-
 COMANDO DE DESPLIEGUE (FUTURAS ACTUALIZACIONES)
 -----------------------------------------------
 npm run build

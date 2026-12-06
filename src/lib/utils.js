@@ -101,8 +101,8 @@ const ERRORES_FB = {
   'auth/email-already-in-use': 'Ya existe una cuenta registrada con ese correo.',
   'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
   'auth/invalid-email': 'El correo electrónico no es válido.',
-  'auth/operation-not-allowed': 'Activa "Correo electrónico/contraseña" en Firebase Console → Authentication para iniciar sesión real (o usa el Modo Demo ahora mismo).',
-  'auth/configuration-not-found': 'Falta activar Firebase Authentication (Correo/Contraseña) en la consola de Firebase. Mientras tanto puedes explorar todo con el Modo Demo.',
+  'auth/operation-not-allowed': 'El inicio de sesión con correo y contraseña no está habilitado en este momento.',
+  'auth/configuration-not-found': 'No se pudo conectar con el servicio de autenticación.',
   'auth/too-many-requests': 'Demasiados intentos. Espera un momento.',
   'permission-denied': 'No tienes permisos para realizar esta acción.'
 };

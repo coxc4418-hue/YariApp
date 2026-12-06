@@ -3,7 +3,7 @@ import { Navigate, Link, useSearchParams } from 'react-router-dom';
 import {
   LayoutDashboard, Clock, BookOpen, CreditCard, Users, FolderKanban,
   Wallet, Settings, Plus, Edit3, Trash2, CheckCircle2, XCircle,
-  Star, BadgeCheck, Database, Eye, X
+  Star, BadgeCheck, Eye, X
 } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import CursoFormModal from '../components/CursoFormModal.jsx';
@@ -11,12 +11,12 @@ import { mxn, fecha, contarLecciones, ESTADOS_MX } from '../lib/utils.js';
 
 export default function PanelAdmin() {
   const {
-    perfil, enDemo, config, categorias, cursos, usuarios, compras, resenas, retiros,
+    perfil, config, categorias, cursos, usuarios, compras, resenas, retiros,
     revisarCurso, destacarCurso, eliminarCurso,
     revisarCompra, registrarCompra, eliminarCompra,
     guardarCategoria, eliminarCategoria,
     guardarUsuarioAdmin, eliminarUsuarioAdmin,
-    eliminarResena, procesarRetiro, guardarConfig, sembrarDemoEnFirestore, toast
+    eliminarResena, procesarRetiro, guardarConfig, toast
   } = useApp();
 
   const [params] = useSearchParams();
@@ -35,7 +35,6 @@ export default function PanelAdmin() {
   const [fEstadoCurso, setFEstadoCurso] = useState('todos');
   const [fEstadoPago, setFEstadoPago] = useState('pendiente');
   const [qUsr, setQUsr] = useState('');
-  const [sembrando, setSembrando] = useState(false);
 
   const [cfg, setCfg] = useState(() => structuredClone(config));
   const [inscUsrId, setInscUsrId] = useState('');
@@ -71,12 +70,6 @@ export default function PanelAdmin() {
 
   if (!perfil) return <Navigate to="/entrar" replace />;
   if (perfil.rol !== 'admin') return <Navigate to={perfil.rol === 'estilista' ? '/estilista' : '/mi-cuenta'} replace />;
-
-  async function sembrar() {
-    setSembrando(true);
-    try { await sembrarDemoEnFirestore(); } catch (e) { toast(e.message || 'Error al sembrar', 'warn'); }
-    setSembrando(false);
-  }
 
   async function rechazarCursoPrompt(c) {
     const motivo = prompt(`Motivo del rechazo / cambios solicitados para "${c.titulo}":`, 'Por favor mejora la descripción del temario y agrega al menos 2 clases.');
@@ -142,11 +135,6 @@ export default function PanelAdmin() {
           <button type="button" onClick={() => setModalCurso('nuevo')} className="btn-primary px-4 py-2.5 rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer">
             <Plus className="w-4 h-4" /> Nuevo curso
           </button>
-          {!enDemo && (
-            <button type="button" onClick={sembrar} disabled={sembrando} className="btn-outline px-3.5 py-2.5 rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer">
-              <Database className="w-3.5 h-3.5" /> {sembrando ? 'Cargando…' : 'Cargar demo'}
-            </button>
-          )}
         </div>
       </div>
 

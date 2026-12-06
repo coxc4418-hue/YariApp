@@ -6,7 +6,7 @@ import { esApp } from '../lib/native.js';
 import { ESTADOS_MX, mensajeError } from '../lib/utils.js';
 
 export default function AuthPage({ modo = 'entrar' }) {
-  const { perfil, registrarUsuario, iniciarSesion, recuperarClave, activarDemo } = useApp();
+  const { perfil, registrarUsuario, iniciarSesion, recuperarClave } = useApp();
   const [params] = useSearchParams();
   const nav = useNavigate();
   const modoApp = esApp();
@@ -52,7 +52,7 @@ export default function AuthPage({ modo = 'entrar' }) {
         nav(f.email.trim() === 'admin@yariapp.com' ? '/admin' : f.rol === 'estilista' ? '/estilista' : '/mi-cuenta', { replace: true });
       } else {
         await iniciarSesion(f.email, f.password);
-        nav('/', { replace: true });
+        // Al cargar el perfil real desde Firestore, el bloque if (perfil) redirige directo a /admin, /estilista o /mi-cuenta
       }
     } catch (e2) {
       setErr(mensajeError(e2));
@@ -229,28 +229,13 @@ export default function AuthPage({ modo = 'entrar' }) {
             </button>
           </form>
 
-          {/* Acceso discreto a demostración */}
-          <div className="pt-4 border-t border-[#EFE7E1] space-y-2.5 text-center">
-            <div className="text-[11px] font-medium text-[#8A7D81]">¿Deseas explorar sin registrarte?</div>
-            <div className="grid grid-cols-3 gap-2">
-              <button type="button" onClick={() => { activarDemo('admin'); nav('/admin'); }} className="py-2 rounded-lg border border-[#E3D9D2] bg-white hover:bg-[#F5EFEA] text-xs font-semibold text-[#1A1416] cursor-pointer transition">
-                Admin
-              </button>
-              <button type="button" onClick={() => { activarDemo('estilista'); nav('/estilista'); }} className="py-2 rounded-lg border border-[#E3D9D2] bg-white hover:bg-[#F5EFEA] text-xs font-semibold text-[#1A1416] cursor-pointer transition">
-                Estilista
-              </button>
-              <button type="button" onClick={() => { activarDemo('usuario'); nav('/mi-cuenta'); }} className="py-2 rounded-lg border border-[#E3D9D2] bg-white hover:bg-[#F5EFEA] text-xs font-semibold text-[#1A1416] cursor-pointer transition">
-                Alumna
-              </button>
+          {!modoApp && (
+            <div className="pt-4 border-t border-[#EFE7E1] text-center">
+              <Link to="/catalogo" className="text-xs font-medium text-[#8A7D81] hover:text-[#1A1416] transition">
+                Explorar el catálogo de cursos →
+              </Link>
             </div>
-            {!modoApp && (
-              <div className="pt-1">
-                <Link to="/catalogo" className="text-xs font-medium text-[#8A7D81] hover:text-[#1A1416]">
-                  Continuar explorando el catálogo →
-                </Link>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>

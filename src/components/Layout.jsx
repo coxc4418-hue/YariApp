@@ -1,7 +1,7 @@
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, Compass, Scissors, GraduationCap, ShieldCheck,
-  LogOut, User, RefreshCw, Download
+  LogOut, User, Download
 } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import { esApp } from '../lib/native.js';
@@ -26,8 +26,8 @@ export function Marca({ claro = false, compact = false }) {
 
 export default function Layout({ children }) {
   const {
-    perfil, enDemo, config, cursos, compras, retiros,
-    toastMsg, activarDemo, reiniciarDemo, salirDemo, cerrarSesion
+    perfil, config, cursos, compras, retiros,
+    toastMsg, cerrarSesion
   } = useApp();
   const nav = useNavigate();
   const loc = useLocation();
@@ -91,41 +91,6 @@ export default function Layout({ children }) {
 
   return (
     <div className={`min-h-screen flex flex-col bg-[#FAF8F6] ${modoApp ? 'app-pb' : 'safe-pb'}`}>
-      {/* Barra discreta solo cuando el usuario activó el Modo Demo */}
-      {enDemo && (
-        <div className="no-print bg-[#1A1416] text-[#F5EFEA] text-[11px] px-4 py-2 border-b border-white/10">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <span className="font-medium tracking-wide text-[#D7CBC5]">
-              Modo Demo interactivo
-            </span>
-            <div className="flex items-center gap-1.5">
-              {[
-                ['admin', 'Admin', '/admin'],
-                ['estilista', 'Estilista', '/estilista'],
-                ['usuario', 'Alumna', '/mi-cuenta']
-              ].map(([rol, label, to]) => (
-                <button
-                  key={rol}
-                  type="button"
-                  onClick={() => { activarDemo(rol); nav(to); }}
-                  className={`px-2.5 py-1 rounded-md font-semibold transition cursor-pointer ${
-                    perfil?.rol === rol ? 'bg-[#FAF8F6] text-[#1A1416]' : 'bg-white/10 text-[#E5DBD6] hover:bg-white/20'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-              <button type="button" onClick={reiniciarDemo} title="Reiniciar demo" className="p-1 rounded-md bg-white/10 hover:bg-white/20 cursor-pointer">
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
-              <button type="button" onClick={() => { salirDemo(); nav(modoApp ? '/entrar' : '/'); }} className="px-2.5 py-1 rounded-md bg-[#B87B68] text-white font-semibold cursor-pointer">
-                Salir
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Header minimalista y uniforme (sin saturación ni recortes en móvil 320px–360px) */}
       <header className="no-print sticky top-0 z-40 bg-[#FAF8F6]/95 backdrop-blur-md border-b border-[#EAE2DC]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-2">
@@ -222,12 +187,10 @@ export default function Layout({ children }) {
               </a>
             </div>
             <div className="md:col-span-3 space-y-2.5 text-sm">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D8185] mb-3">Vista previa interactiva</div>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => { activarDemo('admin'); nav('/admin'); }} className="px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-xs text-white cursor-pointer transition">Demo Admin</button>
-                <button type="button" onClick={() => { activarDemo('estilista'); nav('/estilista'); }} className="px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-xs text-white cursor-pointer transition">Demo Estilista</button>
-                <button type="button" onClick={() => { activarDemo('usuario'); nav('/mi-cuenta'); }} className="px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-xs text-white cursor-pointer transition">Demo Alumna</button>
-              </div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D8185] mb-3">Acceso</div>
+              <Link to="/entrar" className="block hover:text-white transition">Iniciar sesión</Link>
+              <Link to="/registro" className="block hover:text-white transition">Crear cuenta de alumna</Link>
+              <Link to="/registro?rol=estilista" className="block hover:text-white transition">Registrarme como estilista</Link>
             </div>
           </div>
           <div className="border-t border-white/10 py-5 text-center text-xs text-[#7D7276]">
