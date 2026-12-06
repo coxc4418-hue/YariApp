@@ -50,19 +50,34 @@ export default function Layout({ children }) {
       isActive ? 'text-[#1A1416] font-semibold' : 'text-[#6F6568] hover:text-[#1A1416]'
     }`;
 
-  // 4 pestañas uniformes y exactas para la barra inferior móvil / APK (25% cada una, CERO desborde)
+  // 4 pestañas uniformes y distintas (solo 1 activa a la vez, 25% cada una)
+  const tabQuery = new URLSearchParams(loc.search).get('tab');
   const tabsInferiores = perfil
-    ? [
-        { to: '/catalogo', icon: Compass, label: 'Explorar' },
-        { to: '/estilistas', icon: Scissors, label: 'Estilistas' },
-        { to: rutaPanel, icon: IconoPanel, label: labelPanel, badge: perfil.rol === 'admin' ? pendientesAdmin : 0 },
-        { to: perfil.rol === 'usuario' ? '/mi-cuenta?tab=perfil' : rutaPanel, icon: User, label: 'Cuenta', exact: true }
-      ]
+    ? perfil.rol === 'admin'
+      ? [
+          { to: '/catalogo', icon: Compass, label: 'Explorar', activo: loc.pathname.startsWith('/catalogo') },
+          { to: '/estilistas', icon: Scissors, label: 'Estilistas', activo: loc.pathname.startsWith('/estilistas') },
+          { to: '/admin', icon: ShieldCheck, label: 'Admin', badge: pendientesAdmin, activo: loc.pathname === '/admin' && tabQuery !== 'ajustes' },
+          { to: '/admin?tab=ajustes', icon: User, label: 'Ajustes', activo: loc.pathname === '/admin' && tabQuery === 'ajustes' }
+        ]
+      : perfil.rol === 'estilista'
+        ? [
+            { to: '/catalogo', icon: Compass, label: 'Explorar', activo: loc.pathname.startsWith('/catalogo') },
+            { to: '/estilistas', icon: Scissors, label: 'Estilistas', activo: loc.pathname.startsWith('/estilistas') },
+            { to: '/estilista', icon: Scissors, label: 'Estudio', activo: loc.pathname === '/estilista' && tabQuery !== 'perfil' },
+            { to: '/estilista?tab=perfil', icon: User, label: 'Perfil', activo: loc.pathname === '/estilista' && tabQuery === 'perfil' }
+          ]
+        : [
+            { to: '/catalogo', icon: Compass, label: 'Explorar', activo: loc.pathname.startsWith('/catalogo') },
+            { to: '/estilistas', icon: Scissors, label: 'Estilistas', activo: loc.pathname.startsWith('/estilistas') },
+            { to: '/mi-cuenta', icon: GraduationCap, label: 'Mis cursos', activo: loc.pathname === '/mi-cuenta' && tabQuery !== 'perfil' },
+            { to: '/mi-cuenta?tab=perfil', icon: User, label: 'Perfil', activo: loc.pathname === '/mi-cuenta' && tabQuery === 'perfil' }
+          ]
     : [
-        { to: '/', icon: Compass, label: 'Inicio', exact: true },
-        { to: '/catalogo', icon: Search, label: 'Cursos' },
-        { to: '/estilistas', icon: Scissors, label: 'Estilistas' },
-        { to: '/entrar', icon: User, label: 'Entrar' }
+        { to: '/', icon: Compass, label: 'Inicio', activo: loc.pathname === '/' },
+        { to: '/catalogo', icon: Search, label: 'Cursos', activo: loc.pathname.startsWith('/catalogo') },
+        { to: '/estilistas', icon: Scissors, label: 'Estilistas', activo: loc.pathname.startsWith('/estilistas') },
+        { to: '/entrar', icon: User, label: 'Entrar', activo: loc.pathname === '/entrar' || loc.pathname === '/registro' }
       ];
 
   if (ocultarChrome) {
@@ -145,7 +160,7 @@ export default function Layout({ children }) {
               <>
                 <Link
                   to={rutaPanel}
-                  className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white border border-[#E5DCD5] hover:border-[#CBBDB4] text-xs font-semibold text-[#1A1416] transition"
+                  className="inline-flex items-center gap-2 p-1 sm:pl-1.5 sm:pr-3 rounded-full bg-white border border-[#E5DCD5] hover:border-[#CBBDB4] text-xs font-semibold text-[#1A1416] transition"
                 >
                   <span className="w-6 h-6 rounded-full bg-[#1A1416] text-[#FAF8F6] grid place-items-center text-[11px] font-semibold uppercase">
                     {(perfil.nombre || 'Y').slice(0, 1)}
@@ -221,21 +236,20 @@ export default function Layout({ children }) {
         </footer>
       )}
 
-      {/* Barra inferior uniforme fija (4 columnas iguales, CERO desplazamiento lateral) */}
+      {/* Barra inferior uniforme fija (4 columnas iguales, CERO desplazamiento lateral, solo 1 activa) */}
       <nav className={`no-print ${modoApp ? 'grid' : 'grid md:hidden'} fixed bottom-0 inset-x-0 z-40 grid-cols-4 bg-white/95 backdrop-blur-md border-t border-[#EAE2DC] h-16 pb-[env(safe-area-inset-bottom,0px)]`}>
-        {tabsInferiores.map(({ to, icon: Icon, label, badge, exact }) => {
-          const active = exact ? loc.pathname === to.split('?')[0] : loc.pathname.startsWith(to.split('?')[0]);
+        {tabsInferiores.map(({ to, icon: Icon, label, badge, activo }) => {
           return (
             <Link
               key={label}
               to={to}
               className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
-                active ? 'text-[#1A1416] font-semibold' : 'text-[#8C8084]'
+                activo ? 'text-[#1A1416] font-semibold' : 'text-[#8C8084]'
               }`}
             >
-              {active && <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-[#1A1416]" />}
+              {activo && <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-[#1A1416]" />}
               <span className="relative">
-                <Icon className="w-5 h-5" strokeWidth={active ? 2 : 1.6} />
+                <Icon className="w-5 h-5" strokeWidth={activo ? 2 : 1.6} />
                 {badge > 0 && (
                   <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B87B68] text-white text-[9px] font-bold grid place-items-center">
                     {badge}

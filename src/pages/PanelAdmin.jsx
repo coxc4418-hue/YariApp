@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Navigate, Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Navigate, Link, useSearchParams } from 'react-router-dom';
 import {
   LayoutDashboard, Clock, BookOpen, CreditCard, Users, FolderKanban,
   Wallet, Settings, Plus, Edit3, Trash2, CheckCircle2, XCircle,
@@ -19,7 +19,13 @@ export default function PanelAdmin() {
     eliminarResena, procesarRetiro, guardarConfig, sembrarDemoEnFirestore, toast
   } = useApp();
 
-  const [tab, setTab] = useState('resumen');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(() => params.get('tab') || 'resumen');
+  useEffect(() => {
+    const t = params.get('tab');
+    if (t) { setTab(t); if (t === 'ajustes') setCfg(structuredClone(config)); }
+    else setTab('resumen');
+  }, [params]);
   const [modalCurso, setModalCurso] = useState(null);
   const [modalCat, setModalCat] = useState(null);
   const [modalUsr, setModalUsr] = useState(null);

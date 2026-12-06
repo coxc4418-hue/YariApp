@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Navigate, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, Link, useSearchParams } from 'react-router-dom';
 import {
   Plus, Edit3, Trash2, DollarSign, BookOpen, Users, Clock,
   BadgeCheck, Wallet, User, Upload, AlertCircle
@@ -14,7 +14,12 @@ export default function PanelEstilista() {
     eliminarCurso, actualizarPerfil, solicitarRetiro, toast
   } = useApp();
 
-  const [tab, setTab] = useState('cursos');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(() => params.get('tab') || 'cursos');
+  useEffect(() => {
+    const t = params.get('tab');
+    setTab(t && ['cursos', 'ventas', 'retiros', 'perfil'].includes(t) ? t : 'cursos');
+  }, [params]);
   const [modalCurso, setModalCurso] = useState(null);
   const [retiroMonto, setRetiroMonto] = useState('');
   const [retiroMetodo, setRetiroMetodo] = useState('Transferencia SPEI');
