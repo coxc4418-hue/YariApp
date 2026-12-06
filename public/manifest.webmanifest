@@ -1,0 +1,16 @@
+{
+  "name": "YariApp — Academia de Belleza",
+  "short_name": "YariApp",
+  "description": "Marketplace de cursos profesionales de uñas, pestañas, cejas, cabello, maquillaje y estética.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#2A0E22",
+  "theme_color": "#2A0E22",
+  "lang": "es",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

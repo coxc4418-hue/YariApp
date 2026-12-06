@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">YariApp</string>
+    <string name="title_activity_main">YariApp</string>
+    <string name="package_name">app.yariapp.ve</string>
+    <string name="custom_url_scheme">app.yariapp.ve</string>
+</resources>

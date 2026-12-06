@@ -1,0 +1,45 @@
+YariApp · ACCESOS Y CREDENCIALES
+==================================
+Proyecto:          YariApp — Academia & Marketplace de Belleza Profesional
+Carpeta local:     C:\Users\Usuario\Desktop\YariApp
+URL Producción:    https://yariapp-ve.web.app
+Instalar en Tel.:  https://yariapp-ve.web.app/instalar (PWA Android/iOS)
+APK Android:       C:\Users\Usuario\Desktop\YariApp\APK\YariApp-v1.0.0.apk
+Logos y Marca:     C:\Users\Usuario\Desktop\YariApp\brand\
+GitHub:            https://github.com/coxc4418-hue/YariApp
+
+FIREBASE (PLAN SPARK GRATUITO)
+------------------------------
+Cuenta Google/CLI: andreamillar2021@gmail.com
+Project ID:        yariapp-ve
+Consola Firebase:  https://console.firebase.google.com/project/yariapp-ve/overview
+Auth Console:      https://console.firebase.google.com/project/yariapp-ve/authentication/providers
+
+PASO ÚNICO PARA ACTIVAR REGISTRO E INICIO DE SESIÓN REAL (1 MINUTO):
+1. Entra a https://console.firebase.google.com/project/yariapp-ve/authentication/providers
+   iniciando sesión con el correo: andreamillar2021@gmail.com
+2. Haz clic en "Comenzar" (Get Started) en Authentication.
+3. Activa el proveedor "Correo electrónico/contraseña" (Email/Password) y guarda.
+4. En https://yariapp-ve.web.app/registro crea tu cuenta administradora con el correo exacto:
+     Correo Admin: admin@yariapp.com
+     (Al registrarse con admin@yariapp.com, las reglas de Firestore le asignan rol 'admin' automáticamente).
+5. Entra a /admin y toca el botón "Sembrar datos demo en Firestore" para cargar en vivo las 6 categorías,
+   estilistas verificadas, 10 cursos (8 aprobados + 2 en revisión), compras y reseñas.
+
+MODO DEMO INTERACTIVO (ACTIVO AHORA MISMO SIN REGISTRO)
+-------------------------------------------------------
+Desde la portada (https://yariapp-ve.web.app) o en /entrar puedes entrar en 1 clic a los 3 roles:
+- 👑 Admin (Control total: aprobar cursos, validar pagos, crear/editar/borrar todo):
+    Ruta: https://yariapp-ve.web.app/admin
+    Usuario Demo: admin@yariapp.com
+- 💅 Estilista (Subir cursos a revisión, fijar precios, ver ventas y retiros):
+    Ruta: https://yariapp-ve.web.app/estilista
+    Usuario Demo: estilista@yariapp.com (Yarimar González — Yari Nails Couture)
+- 🎓 Alumna / Usuario (Comprar cursos, ver Aula Virtual, progreso y Certificado PDF):
+    Ruta: https://yariapp-ve.web.app/mi-cuenta
+    Usuario Demo: usuario@yariapp.com (Mariana López)
+
+COMANDO DE DESPLIEGUE (FUTURAS ACTUALIZACIONES)
+-----------------------------------------------
+npm run build
+firebase deploy --project yariapp-ve --account andreamillar2021@gmail.com

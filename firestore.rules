@@ -1,0 +1,121 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() { return request.auth != null; }
+    function yo() { return request.auth.uid; }
+    function tienePerfil() { return autenticado() && exists(/databases/$(database)/documents/usuarios/$(yo())); }
+    function perfil() { return get(/databases/$(database)/documents/usuarios/$(yo())).data; }
+    function esAdmin() {
+      return autenticado() && (
+        request.auth.token.email == 'admin@yariapp.com'
+        || (tienePerfil() && perfil().rol == 'admin')
+      );
+    }
+    function esEstilista() { return tienePerfil() && perfil().rol == 'estilista'; }
+    function cambia(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+
+    // ---------- Configuración global ----------
+    match /config/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // ---------- Categorías del marketplace ----------
+    match /categorias/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // ---------- Usuarios y estilistas ----------
+    match /usuarios/{uid} {
+      allow read: if resource.data.rol == 'estilista' || (autenticado() && (yo() == uid || esAdmin()));
+      allow create: if esAdmin() || (
+        autenticado() && yo() == uid
+        && (
+          request.resource.data.rol in ['usuario', 'estilista']
+          || (request.resource.data.rol == 'admin' && request.auth.token.email == 'admin@yariapp.com')
+        )
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.get('verificado', false) == false
+      );
+      allow update: if esAdmin() || (
+        autenticado() && yo() == uid
+        && cambia(['nombre', 'telefono', 'ciudad', 'estado', 'estudio', 'especialidad', 'especialidades', 'bio', 'instagram', 'foto', 'favoritos', 'datosPago', 'actualizadoEn'])
+      );
+      allow delete: if esAdmin();
+    }
+
+    // ---------- Cursos (pasan por revisión y aprobación del admin) ----------
+    match /cursos/{id} {
+      allow read: if resource.data.estado == 'aprobado'
+        || (autenticado() && (resource.data.estilistaId == yo() || esAdmin()));
+      allow create: if esAdmin() || (
+        esEstilista()
+        && request.resource.data.estilistaId == yo()
+        && request.resource.data.estado in ['borrador', 'en_revision']
+        && request.resource.data.get('destacado', false) == false
+      );
+      allow update: if esAdmin() || (
+        esEstilista()
+        && resource.data.estilistaId == yo()
+        && request.resource.data.estilistaId == yo()
+        && request.resource.data.estado in ['borrador', 'en_revision']
+        && request.resource.data.get('destacado', resource.data.get('destacado', false)) == resource.data.get('destacado', false)
+      );
+      allow delete: if esAdmin() || (esEstilista() && resource.data.estilistaId == yo());
+    }
+
+    // ---------- Compras e inscripciones ----------
+    match /compras/{id} {
+      allow read: if autenticado() && (
+        esAdmin()
+        || resource.data.usuarioId == yo()
+        || resource.data.estilistaId == yo()
+      );
+      allow create: if esAdmin() || (
+        autenticado()
+        && request.resource.data.usuarioId == yo()
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.montoUsd is number
+        && request.resource.data.montoUsd >= 0
+      );
+      allow update: if esAdmin() || (
+        autenticado()
+        && resource.data.usuarioId == yo()
+        && resource.data.estado == 'aprobado'
+        && cambia(['progreso', 'completado', 'codigoCertificado', 'ultimoAcceso'])
+      );
+      allow delete: if esAdmin() || (
+        autenticado()
+        && resource.data.usuarioId == yo()
+        && resource.data.estado == 'pendiente'
+      );
+    }
+
+    // ---------- Reseñas y calificaciones ----------
+    match /resenas/{id} {
+      allow read: if true;
+      allow create: if esAdmin() || (
+        autenticado()
+        && request.resource.data.usuarioId == yo()
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+      );
+      allow update, delete: if esAdmin() || (autenticado() && resource.data.usuarioId == yo());
+    }
+
+    // ---------- Solicitudes de retiro / liquidación de estilistas ----------
+    match /retiros/{id} {
+      allow read: if autenticado() && (esAdmin() || resource.data.estilistaId == yo());
+      allow create: if esAdmin() || (
+        esEstilista()
+        && request.resource.data.estilistaId == yo()
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.montoUsd is number
+        && request.resource.data.montoUsd > 0
+      );
+      allow update, delete: if esAdmin();
+    }
+  }
+}

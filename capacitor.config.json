@@ -1,0 +1,23 @@
+{
+  "appId": "app.yariapp.ve",
+  "appName": "YariApp",
+  "webDir": "android-shell",
+  "server": {
+    "url": "https://yariapp-ve.web.app",
+    "androidScheme": "https",
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "yariapp-ve.web.app",
+      "yariapp-ve.firebaseapp.com",
+      "*.googleapis.com",
+      "ve.dolarapi.com",
+      "www.youtube.com",
+      "youtu.be",
+      "player.vimeo.com"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#2A0E22",
+    "appendUserAgent": "YariAppMobile"
+  }
+}
