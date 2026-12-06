@@ -8,14 +8,14 @@ import { esApp } from '../lib/native.js';
 
 export function Marca({ claro = false, compact = false }) {
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
+    <span className="inline-flex items-center gap-2 select-none shrink-0">
       <img src="/logo.svg" alt="YariApp" className={`${compact ? 'w-7 h-7' : 'w-8 h-8'} rounded-lg shrink-0`} />
       <span className="flex flex-col leading-none">
-        <span className={`font-editorial font-semibold tracking-[0.02em] ${compact ? 'text-xl' : 'text-[1.45rem]'} ${claro ? 'text-[#FAF8F6]' : 'text-[#1A1416]'}`}>
+        <span className={`font-editorial font-semibold tracking-[0.02em] ${compact ? 'text-xl' : 'text-[1.35rem] sm:text-[1.45rem]'} ${claro ? 'text-[#FAF8F6]' : 'text-[#1A1416]'}`}>
           YariApp
         </span>
         {!compact && (
-          <span className={`text-[9px] font-medium uppercase tracking-[0.22em] mt-0.5 ${claro ? 'text-[#CBBFB8]' : 'text-[#877B7F]'}`}>
+          <span className={`hidden sm:block text-[9px] font-medium uppercase tracking-[0.22em] mt-0.5 ${claro ? 'text-[#CBBFB8]' : 'text-[#877B7F]'}`}>
             Beauty Academy
           </span>
         )}
@@ -111,9 +111,9 @@ export default function Layout({ children }) {
         </div>
       )}
 
-      {/* Header minimalista y uniforme (sin saturación) */}
+      {/* Header minimalista y uniforme (sin saturación ni recortes en móvil 320px–360px) */}
       <header className="no-print sticky top-0 z-40 bg-[#FAF8F6]/95 backdrop-blur-md border-b border-[#EAE2DC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-2">
           <Link to={modoApp && perfil ? rutaPanel : '/'} className="shrink-0">
             <Marca compact={modoApp} />
           </Link>
@@ -162,14 +162,14 @@ export default function Layout({ children }) {
                 </button>
               </>
             ) : (
-              <>
-                <Link to="/entrar" className="px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-[#1A1416] hover:text-[#B87B68] transition">
-                  Iniciar sesión
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <Link to="/entrar" className="px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-semibold text-[#1A1416] hover:text-[#B87B68] whitespace-nowrap transition">
+                  Entrar
                 </Link>
-                <Link to="/registro" className="btn-primary px-4 py-2 rounded-full text-xs sm:text-[13px]">
+                <Link to="/registro" className="btn-primary px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] whitespace-nowrap">
                   Crear cuenta
                 </Link>
-              </>
+              </div>
             )}
           </div>
         </div>

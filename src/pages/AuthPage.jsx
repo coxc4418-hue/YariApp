@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Scissors, GraduationCap, ArrowRight } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
@@ -12,6 +12,9 @@ export default function AuthPage({ modo = 'entrar' }) {
   const modoApp = esApp();
 
   const [vista, setVista] = useState(modo === 'registro' ? 'registro' : 'entrar');
+  useEffect(() => {
+    setVista(modo === 'registro' ? 'registro' : 'entrar');
+  }, [modo]);
   const esRegistro = vista === 'registro';
 
   const [f, setF] = useState({

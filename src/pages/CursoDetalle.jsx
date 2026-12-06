@@ -114,9 +114,9 @@ export default function CursoDetalle() {
             </Link>
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              {cat && <span className="px-3 py-1 rounded-full bg-white/10 border border-[#E5B982]/35 text-[#F6DFBA] font-bold">{cat.icono} {cat.nombre}</span>}
-              {curso.subcategoria && <span className="px-3 py-1 rounded-full bg-[#B84A6A]/40 text-white font-semibold">{curso.subcategoria}</span>}
-              <span className="px-3 py-1 rounded-full bg-white/10 text-[#E6D1DB] font-semibold">{curso.modalidad}</span>
+              {cat && <span className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#F0DCD4] font-medium">{cat.nombre}</span>}
+              {curso.subcategoria && <span className="px-3 py-1 rounded-full bg-[#B87B68]/30 text-[#F7E5DD] font-medium">{curso.subcategoria}</span>}
+              <span className="px-3 py-1 rounded-full bg-white/10 text-[#D8CDD1] font-medium">{curso.modalidad}</span>
             </div>
 
             <h1 className="font-editorial text-3xl sm:text-5xl font-bold leading-tight">{curso.titulo}</h1>
