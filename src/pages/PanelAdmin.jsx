@@ -7,11 +7,11 @@ import {
 } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import CursoFormModal from '../components/CursoFormModal.jsx';
-import { usd, bs, fecha, contarLecciones, ESTADOS_VE } from '../lib/utils.js';
+import { mxn, fecha, contarLecciones, ESTADOS_MX } from '../lib/utils.js';
 
 export default function PanelAdmin() {
   const {
-    perfil, enDemo, config, categorias, cursos, usuarios, compras, resenas, retiros, tasaActiva,
+    perfil, enDemo, config, categorias, cursos, usuarios, compras, resenas, retiros,
     revisarCurso, destacarCurso, eliminarCurso,
     revisarCompra, registrarCompra, eliminarCompra,
     guardarCategoria, eliminarCategoria,
@@ -41,8 +41,8 @@ export default function PanelAdmin() {
   const pagosPend = useMemo(() => compras.filter((p) => p.estado === 'pendiente'), [compras]);
   const retirosPend = useMemo(() => retiros.filter((r) => r.estado === 'pendiente'), [retiros]);
   const ventasAprob = useMemo(() => compras.filter((p) => p.estado === 'aprobado'), [compras]);
-  const ingresosTotales = ventasAprob.reduce((a, p) => a + Number(p.montoUsd || 0), 0);
-  const comisionesTotales = ventasAprob.reduce((a, p) => a + Number(p.comisionUsd || 0), 0);
+  const ingresosTotales = ventasAprob.reduce((a, p) => a + Number(p.montoMxn || 0), 0);
+  const comisionesTotales = ventasAprob.reduce((a, p) => a + Number(p.comisionMxn || 0), 0);
 
   const cursosFiltrados = useMemo(() => {
     return cursos.filter((c) => {
@@ -106,8 +106,7 @@ export default function PanelAdmin() {
     e.preventDefault();
     await guardarConfig({
       ...cfg,
-      comisionPct: Math.min(60, Math.max(0, Number(cfg.comisionPct) || 0)),
-      tasaManual: Number(cfg.tasaManual) > 0 ? Number(cfg.tasaManual) : null
+      comisionPct: Math.min(60, Math.max(0, Number(cfg.comisionPct) || 0))
     });
   }
 
@@ -166,8 +165,8 @@ export default function PanelAdmin() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              ['Ventas aprobadas', usd(ingresosTotales), `${ventasAprob.length} inscripciones`],
-              ['Comisión YariApp', usd(comisionesTotales), `${config.comisionPct ?? 15}% por venta`],
+              ['Ventas aprobadas', mxn(ingresosTotales), `${ventasAprob.length} inscripciones`],
+              ['Comisión YariApp', mxn(comisionesTotales), `${config.comisionPct ?? 15}% por venta`],
               ['Cursos por revisar', enRevision.length, 'Esperando tu aprobación'],
               ['Pagos por validar', pagosPend.length, 'Comprobantes nuevos'],
               ['Cursos publicados', cursos.filter((c) => c.estado === 'aprobado').length, `${cursos.length} totales`],
@@ -196,7 +195,7 @@ export default function PanelAdmin() {
                   <div key={c.id} className="p-3.5 rounded-2xl bg-[#FAF6F3] border border-[#EFE2DA] flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className="font-bold text-sm text-[#2A0E22] truncate">{c.titulo}</div>
-                      <div className="text-xs text-[#7D5C6E]">{c.estilistaNombre} · <b>{usd(c.precioUsd)}</b></div>
+                      <div className="text-xs text-[#7D5C6E]">{c.estilistaNombre} · <b>{mxn(c.precioMxn)}</b></div>
                     </div>
                     <div className="flex gap-1.5 shrink-0">
                       <button type="button" onClick={() => revisarCurso(c.id, 'aprobado')} className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Aprobar</button>
@@ -218,7 +217,7 @@ export default function PanelAdmin() {
                 pagosPend.map((p) => (
                   <div key={p.id} className="p-3.5 rounded-2xl bg-[#FAF6F3] border border-[#EFE2DA] flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="font-bold text-sm text-[#2A0E22] truncate">{p.usuarioNombre} · {usd(p.montoUsd)}</div>
+                      <div className="font-bold text-sm text-[#2A0E22] truncate">{p.usuarioNombre} · {mxn(p.montoMxn)}</div>
                       <div className="text-xs text-[#7D5C6E] truncate">{p.cursoTitulo} · Ref. <b>{p.referencia}</b></div>
                     </div>
                     <div className="flex gap-1.5 shrink-0">
@@ -257,7 +256,7 @@ export default function PanelAdmin() {
                       <span className="text-[#7D5C6E]">· {c.nivel} · {c.modalidad} · {c.duracionHoras}h ({contarLecciones(c)} clases)</span>
                     </div>
                     <h3 className="font-editorial text-2xl font-bold text-[#2A0E22]">{c.titulo}</h3>
-                    <div className="text-xs text-[#6B4E5E]">Instructora: <b>{c.estilistaNombre}</b> · Precio asignado: <b className="text-[#2A0E22] text-sm">{usd(c.precioUsd)}</b> (≈ {bs(c.precioUsd * tasaActiva)})</div>
+                    <div className="text-xs text-[#6B4E5E]">Instructora: <b>{c.estilistaNombre}</b> · Precio asignado: <b className="text-[#2A0E22] text-sm">{mxn(c.precioMxn)}</b></div>
                     <p className="text-sm text-[#553848] leading-relaxed">{c.descripcion}</p>
                     <div className="text-xs text-[#6B4E5E] pt-1">
                       <b>Temario incluido:</b> {(c.modulos || []).map((m) => `${m.titulo} (${m.lecciones?.length || 0} clases)`).join(' · ') || 'Sin módulos'}
@@ -312,7 +311,7 @@ export default function PanelAdmin() {
                       {c.destacado && <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FAF0E2] text-[#9A6200] font-bold">★ Destacado</span>}
                     </div>
                     <div className="text-xs text-[#7D5C6E]">
-                      {c.estilistaNombre} · <b>{usd(c.precioUsd)}</b> · Estado: <b>{c.estado}</b> · {c.ventasCount || 0} ventas
+                      {c.estilistaNombre} · <b>{mxn(c.precioMxn)}</b> · Estado: <b>{c.estado}</b> · {c.ventasCount || 0} ventas
                     </div>
                   </div>
                 </div>
@@ -371,7 +370,7 @@ export default function PanelAdmin() {
                     <div className="font-bold text-sm text-[#2A0E22]">{p.usuarioNombre} <span className="text-xs font-normal text-[#7D5C6E]">({p.usuarioEmail})</span></div>
                     <div className="text-xs text-[#4A263A]">{p.cursoTitulo} · Estilista: <b>{p.estilistaNombre}</b></div>
                     <div className="text-xs text-[#7D5C6E]">
-                      <b>{usd(p.montoUsd)}</b> {p.montoBs ? `(${bs(p.montoBs)})` : ''} · {p.metodo} · Ref. <b className="text-[#2A0E22]">{p.referencia}</b> · {fecha(p.creadoEn)}
+                      <b>{mxn(p.montoMxn)}</b> · {p.metodo} · Ref. <b className="text-[#2A0E22]">{p.referencia}</b> · {fecha(p.creadoEn)}
                     </div>
                     {p.comprobante && (
                       <button type="button" onClick={() => setVerCapture(p.comprobante)} className="text-xs font-bold text-[#B84A6A] hover:underline inline-flex items-center gap-1 mt-1 cursor-pointer">
@@ -488,7 +487,7 @@ export default function PanelAdmin() {
                 {retiros.map((r) => (
                   <div key={r.id} className="py-3 flex items-center justify-between gap-3">
                     <div>
-                      <div className="font-bold text-sm text-[#2A0E22]">{r.estilistaNombre} · {usd(r.montoUsd)}</div>
+                      <div className="font-bold text-sm text-[#2A0E22]">{r.estilistaNombre} · {mxn(r.montoMxn)}</div>
                       <div className="text-xs text-[#7D5C6E]">{r.metodo} · {r.datosPago}</div>
                     </div>
                     {r.estado === 'pendiente' ? (
@@ -529,42 +528,54 @@ export default function PanelAdmin() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Nombre de la app</label><input className="input-yari" value={cfg.nombreApp || ''} onChange={(e) => setCfg({ ...cfg, nombreApp: e.target.value })} /></div>
             <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Comisión de la plataforma (%)</label><input className="input-yari" type="number" min="0" max="60" value={cfg.comisionPct ?? 15} onChange={(e) => setCfg({ ...cfg, comisionPct: e.target.value })} /></div>
-            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">WhatsApp de soporte (ej. 584141234567)</label><input className="input-yari" value={cfg.whatsapp || ''} onChange={(e) => setCfg({ ...cfg, whatsapp: e.target.value })} /></div>
-            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Tasa BCV manual (dejar vacío = automática)</label><input className="input-yari" type="number" step="0.01" value={cfg.tasaManual ?? ''} onChange={(e) => setCfg({ ...cfg, tasaManual: e.target.value })} placeholder={`Auto actual: Bs. ${tasaActiva.toFixed(2)}`} /></div>
+            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">WhatsApp de soporte México (ej. 525548219034)</label><input className="input-yari" value={cfg.whatsapp || ''} onChange={(e) => setCfg({ ...cfg, whatsapp: e.target.value })} /></div>
+            <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Correo de soporte</label><input className="input-yari" value={cfg.correo || ''} onChange={(e) => setCfg({ ...cfg, correo: e.target.value })} /></div>
             <div className="sm:col-span-2"><label className="block text-xs font-bold text-[#4A263A] mb-1">Banner superior promocional</label><input className="input-yari" value={cfg.bannerPromo || ''} onChange={(e) => setCfg({ ...cfg, bannerPromo: e.target.value })} /></div>
           </div>
 
           <div className="pt-3 border-t border-[#F2E7E0] space-y-3">
-            <h3 className="font-editorial text-xl font-bold text-[#2A0E22]">Cuentas de cobro (lo que ven las alumnas al pagar)</h3>
+            <h3 className="font-editorial text-xl font-bold text-[#2A0E22]">Cuentas de cobro en México (MXN)</h3>
             <div className="p-4 rounded-2xl bg-[#FAF6F3] border border-[#EFE2DA] space-y-3">
               <label className="inline-flex items-center gap-2 text-xs font-bold text-[#2A0E22]">
-                <input type="checkbox" checked={cfg.pago?.pagoMovil?.activo !== false} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, pagoMovil: { ...cfg.pago?.pagoMovil, activo: e.target.checked } } })} />
-                📱 Pago Móvil activo
+                <input type="checkbox" checked={cfg.pago?.spei?.activo !== false} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, spei: { ...cfg.pago?.spei, activo: e.target.checked } } })} />
+                🏦 Transferencia SPEI activa
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input className="input-yari text-xs" placeholder="Banco" value={cfg.pago?.pagoMovil?.banco || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, pagoMovil: { ...cfg.pago?.pagoMovil, banco: e.target.value } } })} />
-                <input className="input-yari text-xs" placeholder="Teléfono" value={cfg.pago?.pagoMovil?.telefono || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, pagoMovil: { ...cfg.pago?.pagoMovil, telefono: e.target.value } } })} />
-                <input className="input-yari text-xs" placeholder="Cédula / RIF" value={cfg.pago?.pagoMovil?.cedula || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, pagoMovil: { ...cfg.pago?.pagoMovil, cedula: e.target.value } } })} />
+                <input className="input-yari text-xs" placeholder="Banco (ej. BBVA México)" value={cfg.pago?.spei?.banco || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, spei: { ...cfg.pago?.spei, banco: e.target.value } } })} />
+                <input className="input-yari text-xs" placeholder="CLABE 18 dígitos" value={cfg.pago?.spei?.clabe || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, spei: { ...cfg.pago?.spei, clabe: e.target.value } } })} />
+                <input className="input-yari text-xs" placeholder="Beneficiario" value={cfg.pago?.spei?.beneficiario || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, spei: { ...cfg.pago?.spei, beneficiario: e.target.value } } })} />
               </div>
             </div>
             <div className="p-4 rounded-2xl bg-[#FAF6F3] border border-[#EFE2DA] space-y-3">
               <label className="inline-flex items-center gap-2 text-xs font-bold text-[#2A0E22]">
-                <input type="checkbox" checked={Boolean(cfg.pago?.binance?.activo)} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, binance: { ...cfg.pago?.binance, activo: e.target.checked } } })} />
-                🟡 Binance Pay activo
+                <input type="checkbox" checked={Boolean(cfg.pago?.oxxo?.activo)} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, oxxo: { ...cfg.pago?.oxxo, activo: e.target.checked } } })} />
+                🏪 Depósito en OXXO activo
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input className="input-yari text-xs" placeholder="Correo / Pay ID" value={cfg.pago?.binance?.id || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, binance: { ...cfg.pago?.binance, id: e.target.value } } })} />
-                <input className="input-yari text-xs" placeholder="Nota" value={cfg.pago?.binance?.nota || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, binance: { ...cfg.pago?.binance, nota: e.target.value } } })} />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input className="input-yari text-xs" placeholder="Número de tarjeta (16 dígitos)" value={cfg.pago?.oxxo?.tarjeta || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, oxxo: { ...cfg.pago?.oxxo, tarjeta: e.target.value } } })} />
+                <input className="input-yari text-xs" placeholder="Banco / Spin by OXXO" value={cfg.pago?.oxxo?.banco || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, oxxo: { ...cfg.pago?.oxxo, banco: e.target.value } } })} />
+                <input className="input-yari text-xs" placeholder="Titular" value={cfg.pago?.oxxo?.titular || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, oxxo: { ...cfg.pago?.oxxo, titular: e.target.value } } })} />
               </div>
             </div>
             <div className="p-4 rounded-2xl bg-[#FAF6F3] border border-[#EFE2DA] space-y-3">
               <label className="inline-flex items-center gap-2 text-xs font-bold text-[#2A0E22]">
-                <input type="checkbox" checked={Boolean(cfg.pago?.zelle?.activo)} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, zelle: { ...cfg.pago?.zelle, activo: e.target.checked } } })} />
-                💵 Zelle activo
+                <input type="checkbox" checked={Boolean(cfg.pago?.mercadoPago?.activo)} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, mercadoPago: { ...cfg.pago?.mercadoPago, activo: e.target.checked } } })} />
+                💙 Mercado Pago activo
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input className="input-yari text-xs" placeholder="Alias Mercado Pago" value={cfg.pago?.mercadoPago?.alias || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, mercadoPago: { ...cfg.pago?.mercadoPago, alias: e.target.value } } })} />
+                <input className="input-yari text-xs" placeholder="CLABE STP" value={cfg.pago?.mercadoPago?.clabe || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, mercadoPago: { ...cfg.pago?.mercadoPago, clabe: e.target.value } } })} />
+                <input className="input-yari text-xs" placeholder="Titular" value={cfg.pago?.mercadoPago?.titular || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, mercadoPago: { ...cfg.pago?.mercadoPago, titular: e.target.value } } })} />
+              </div>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#FAF6F3] border border-[#EFE2DA] space-y-3">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#2A0E22]">
+                <input type="checkbox" checked={Boolean(cfg.pago?.paypal?.activo)} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, paypal: { ...cfg.pago?.paypal, activo: e.target.checked } } })} />
+                💳 PayPal / Tarjeta activo
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input className="input-yari text-xs" placeholder="Correo Zelle" value={cfg.pago?.zelle?.correo || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, zelle: { ...cfg.pago?.zelle, correo: e.target.value } } })} />
-                <input className="input-yari text-xs" placeholder="Titular" value={cfg.pago?.zelle?.titular || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, zelle: { ...cfg.pago?.zelle, titular: e.target.value } } })} />
+                <input className="input-yari text-xs" placeholder="Correo PayPal" value={cfg.pago?.paypal?.correo || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, paypal: { ...cfg.pago?.paypal, correo: e.target.value } } })} />
+                <input className="input-yari text-xs" placeholder="Nota" value={cfg.pago?.paypal?.nota || ''} onChange={(e) => setCfg({ ...cfg, pago: { ...cfg.pago, paypal: { ...cfg.pago?.paypal, nota: e.target.value } } })} />
               </div>
             </div>
           </div>
@@ -602,7 +613,7 @@ export default function PanelAdmin() {
             <div>
               <label className="block text-xs font-bold text-[#4A263A] mb-1">Curso</label>
               <select className="input-yari" value={inscCursoId} onChange={(e) => setInscCursoId(e.target.value)}>
-                {cursos.map((c) => <option key={c.id} value={c.id}>{c.titulo} ({usd(c.precioUsd)})</option>)}
+                {cursos.map((c) => <option key={c.id} value={c.id}>{c.titulo} ({mxn(c.precioMxn)})</option>)}
               </select>
             </div>
             <button type="submit" className="btn-gold w-full py-3 rounded-xl text-sm cursor-pointer">Activar acceso inmediato</button>
@@ -680,7 +691,7 @@ function ModalUsuario({ inicial, onClose, onSave }) {
     rol: inicial.rol || 'estilista',
     telefono: inicial.telefono || '',
     ciudad: inicial.ciudad || '',
-    estado: inicial.estado || 'Distrito Capital',
+    estado: inicial.estado || 'Ciudad de México',
     estudio: inicial.estudio || '',
     especialidad: inicial.especialidad || '',
     espTexto: (inicial.especialidades || []).join(', '),
@@ -718,7 +729,7 @@ function ModalUsuario({ inicial, onClose, onSave }) {
           <div>
             <label className="block text-xs font-bold mb-1">Estado</label>
             <select className="input-yari" value={f.estado} onChange={(e) => setF({ ...f, estado: e.target.value })}>
-              {ESTADOS_VE.map((e) => <option key={e}>{e}</option>)}
+              {ESTADOS_MX.map((e) => <option key={e}>{e}</option>)}
             </select>
           </div>
         </div>

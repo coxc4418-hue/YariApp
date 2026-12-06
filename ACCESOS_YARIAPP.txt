@@ -1,6 +1,6 @@
 YariApp · ACCESOS Y CREDENCIALES
 ==================================
-Proyecto:          YariApp — Academia & Marketplace de Belleza Profesional
+Proyecto:          YariApp — Academia & Marketplace de Belleza Profesional (México · MXN)
 Carpeta local:     C:\Users\Usuario\Desktop\YariApp
 URL Producción:    https://yariapp-ve.web.app
 Instalar en Tel.:  https://yariapp-ve.web.app/instalar (PWA Android/iOS)
@@ -32,10 +32,10 @@ Desde la portada (https://yariapp-ve.web.app) o en /entrar puedes entrar en 1 cl
 - 👑 Admin (Control total: aprobar cursos, validar pagos, crear/editar/borrar todo):
     Ruta: https://yariapp-ve.web.app/admin
     Usuario Demo: admin@yariapp.com
-- 💅 Estilista (Subir cursos a revisión, fijar precios, ver ventas y retiros):
+- 💅 Estilista (Subir cursos a revisión, fijar precios en MXN, ver ventas y retiros SPEI/Mercado Pago):
     Ruta: https://yariapp-ve.web.app/estilista
-    Usuario Demo: estilista@yariapp.com (Yarimar González — Yari Nails Couture)
-- 🎓 Alumna / Usuario (Comprar cursos, ver Aula Virtual, progreso y Certificado PDF):
+    Usuario Demo: estilista@yariapp.com (Yarimar González — CDMX · Roma Norte)
+- 🎓 Alumna / Usuario (Comprar cursos por SPEI/OXXO/Mercado Pago/PayPal, Aula Virtual y Certificado PDF):
     Ruta: https://yariapp-ve.web.app/mi-cuenta
     Usuario Demo: usuario@yariapp.com (Mariana López)
 

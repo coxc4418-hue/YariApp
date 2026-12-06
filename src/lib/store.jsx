@@ -30,9 +30,9 @@ import {
   RESENAS_DEMO,
   RETIROS_DEMO
 } from '../data/demoData.js';
-import { genId, obtenerTasaBCV, slugify } from './utils.js';
+import { genId, slugify } from './utils.js';
 
-const DEMO_KEY = 'yariapp_demo_v1';
+const DEMO_KEY = 'yariapp_demo_mx_v2';
 const DEMO_TTL_MS = 30 * 60 * 1000; // 30 minutos
 
 const AppCtx = createContext(null);
@@ -80,7 +80,6 @@ export function AppProvider({ children }) {
   const [fbCompras, setFbCompras] = useState([]);
   const [fbResenas, setFbResenas] = useState([]);
   const [fbRetiros, setFbRetiros] = useState([]);
-  const [tasa, setTasa] = useState(48.5);
   const [toastMsg, setToastMsg] = useState(null);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
 
@@ -102,11 +101,6 @@ export function AppProvider({ children }) {
     };
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
-
-  // Tasa BCV oficial en vivo
-  useEffect(() => {
-    obtenerTasaBCV().then((v) => { if (v > 0) setTasa(v); });
   }, []);
 
   // Toast helper
@@ -245,8 +239,6 @@ export function AppProvider({ children }) {
     return null;
   }, [enDemo, demo, fbPerfil, fbUser]);
 
-  const tasaActiva = Number(config?.tasaManual) > 0 ? Number(config.tasaManual) : tasa;
-
   // ---------- Acciones Modo Demo ----------
   function activarDemo(rol = 'admin') {
     const actual = cargarEstadoDemo();
@@ -367,8 +359,8 @@ export function AppProvider({ children }) {
       estilistaNombre: cursoData.estilistaNombre || est?.nombre || 'Estilista YariApp',
       estilistaFoto: cursoData.estilistaFoto ?? est?.foto ?? '/img/cat-unas.jpg',
       estilistaVerificada: Boolean(est?.verificado),
-      precioUsd: Math.max(0, Number(cursoData.precioUsd) || 0),
-      precioAntesUsd: Number(cursoData.precioAntesUsd) > 0 ? Number(cursoData.precioAntesUsd) : null,
+      precioMxn: Math.max(0, Number(cursoData.precioMxn) || 0),
+      precioAntesMxn: Number(cursoData.precioAntesMxn) > 0 ? Number(cursoData.precioAntesMxn) : null,
       nivel: cursoData.nivel || 'Todos los niveles',
       modalidad: cursoData.modalidad || 'Online grabado',
       duracionHoras: Number(cursoData.duracionHoras) || 1,
@@ -449,9 +441,9 @@ export function AppProvider({ children }) {
   async function registrarCompra({ curso, metodo, referencia, titular, comprobante, usuarioObjetivo, aprobarDirecto = false }) {
     const usr = usuarioObjetivo || perfil;
     const comPct = Number(config.comisionPct ?? 15);
-    const montoUsd = Number(curso.precioUsd || 0);
-    const comisionUsd = Math.round(montoUsd * (comPct / 100) * 100) / 100;
-    const netoEstilistaUsd = Math.round((montoUsd - comisionUsd) * 100) / 100;
+    const montoMxn = Number(curso.precioMxn || 0);
+    const comisionMxn = Math.round(montoMxn * (comPct / 100) * 100) / 100;
+    const netoEstilistaMxn = Math.round((montoMxn - comisionMxn) * 100) / 100;
     const id = genId('comp');
     const estado = aprobarDirecto ? 'aprobado' : 'pendiente';
     const payload = {
@@ -464,13 +456,11 @@ export function AppProvider({ children }) {
       cursoPortada: curso.portada || '/img/cat-unas.jpg',
       estilistaId: curso.estilistaId,
       estilistaNombre: curso.estilistaNombre || 'Estilista',
-      montoUsd,
-      montoBs: Math.round(montoUsd * tasaActiva * 100) / 100,
-      tasaBCV: tasaActiva,
+      montoMxn,
       comisionPct: comPct,
-      comisionUsd,
-      netoEstilistaUsd,
-      metodo: metodo || 'pagoMovil',
+      comisionMxn,
+      netoEstilistaMxn,
+      metodo: metodo || 'spei',
       referencia: String(referencia || '').trim(),
       titular: String(titular || usr.nombre || '').trim(),
       comprobante: comprobante || null,
@@ -660,12 +650,12 @@ export function AppProvider({ children }) {
   }
 
   // ---------- Retiros / Liquidaciones ----------
-  async function solicitarRetiro({ montoUsd, metodo, datosPago }) {
+  async function solicitarRetiro({ montoMxn, metodo, datosPago }) {
     const id = genId('ret');
     const payload = {
       estilistaId: perfil.id,
       estilistaNombre: perfil.nombre,
-      montoUsd: Number(montoUsd),
+      montoMxn: Number(montoMxn),
       metodo,
       datosPago: String(datosPago || '').trim(),
       estado: 'pendiente',
@@ -733,7 +723,6 @@ export function AppProvider({ children }) {
     compras,
     resenas,
     retiros,
-    tasaActiva,
     toastMsg,
     toast,
     deferredPrompt,

@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { BookOpen, Heart, Receipt, User, Award, Clock } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import CursoCard from '../components/CursoCard.jsx';
-import { usd, bs, fecha, contarLecciones, ESTADOS_VE } from '../lib/utils.js';
+import { mxn, fecha, contarLecciones, ESTADOS_MX } from '../lib/utils.js';
 
 export default function PanelUsuario() {
   const { perfil, cursos, compras, actualizarPerfil } = useApp();
@@ -120,7 +120,7 @@ export default function PanelUsuario() {
                   <div>
                     <div className="font-bold text-sm text-[#2A0E22]">{p.cursoTitulo}</div>
                     <div className="text-xs text-[#7D5C6E]">
-                      {usd(p.montoUsd)} {p.montoBs ? `(${bs(p.montoBs)})` : ''} · Ref. <b>{p.referencia}</b> · {fecha(p.creadoEn)}
+                      {mxn(p.montoMxn)} · Ref. <b>{p.referencia}</b> · {fecha(p.creadoEn)}
                     </div>
                     {p.notaAdmin && <div className="text-xs text-rose-700 mt-0.5">Nota: {p.notaAdmin}</div>}
                   </div>
@@ -170,7 +170,7 @@ export default function PanelUsuario() {
               <label className="block text-xs font-bold text-[#4A263A] mb-1">Estado</label>
               <select className="input-yari" value={f.estado} onChange={(e) => setF({ ...f, estado: e.target.value })}>
                 <option value="">Selecciona…</option>
-                {ESTADOS_VE.map((e) => <option key={e}>{e}</option>)}
+                {ESTADOS_MX.map((e) => <option key={e}>{e}</option>)}
               </select>
             </div>
           </div>

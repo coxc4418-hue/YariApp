@@ -5,20 +5,20 @@ import {
   Heart, Share2, Upload, Copy, X, ArrowLeft, BookOpen, ShieldCheck
 } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
-import { usd, bs, fecha, contarLecciones, embedVideoUrl, comprimirImagen, enlaceWhatsApp } from '../lib/utils.js';
+import { mxn, mxnCorto, fecha, contarLecciones, embedVideoUrl, comprimirImagen, enlaceWhatsApp } from '../lib/utils.js';
 
 export default function CursoDetalle() {
   const { id } = useParams();
   const nav = useNavigate();
   const {
-    cursos, categorias, compras, resenas, perfil, config, tasaActiva,
+    cursos, categorias, compras, resenas, perfil, config,
     toggleFavorito, registrarCompra, crearResena, activarDemo, toast
   } = useApp();
 
   const curso = cursos.find((c) => c.id === id);
   const [modalPago, setModalPago] = useState(false);
   const [videoPreview, setVideoPreview] = useState(null);
-  const [metodo, setMetodo] = useState('pagoMovil');
+  const [metodo, setMetodo] = useState('spei');
   const [refPago, setRefPago] = useState('');
   const [titular, setTitular] = useState('');
   const [comprobante, setComprobante] = useState(null);
@@ -46,13 +46,12 @@ export default function CursoDetalle() {
 
   const pagoCfg = config?.pago || {};
   const metodosDisponibles = [
-    pagoCfg.pagoMovil?.activo !== false && { id: 'pagoMovil', label: '📱 Pago Móvil (Bs)' },
-    pagoCfg.binance?.activo && { id: 'binance', label: '🟡 Binance Pay (USDT)' },
-    pagoCfg.zelle?.activo && { id: 'zelle', label: '💵 Zelle (USD)' },
-    pagoCfg.efectivo?.activo && { id: 'efectivo', label: '💶 Efectivo' }
+    pagoCfg.spei?.activo !== false && { id: 'spei', label: '🏦 Transferencia SPEI' },
+    pagoCfg.oxxo?.activo && { id: 'oxxo', label: '🏪 Depósito OXXO' },
+    pagoCfg.mercadoPago?.activo && { id: 'mercadoPago', label: '💙 Mercado Pago' },
+    pagoCfg.paypal?.activo && { id: 'paypal', label: '💳 PayPal / Tarjeta' },
+    pagoCfg.efectivo?.activo && { id: 'efectivo', label: '💵 Efectivo en estudio' }
   ].filter(Boolean);
-
-  const montoBs = Math.round((curso.precioUsd || 0) * tasaActiva * 100) / 100;
 
   function copiar(txt) {
     navigator.clipboard?.writeText(String(txt)).then(() => toast('Copiado: ' + txt)).catch(() => {});
@@ -70,18 +69,18 @@ export default function CursoDetalle() {
 
   async function enviarCompra(e) {
     e.preventDefault();
-    if (curso.precioUsd > 0 && refPago.trim().length < 4) {
-      return toast('Escribe el número de referencia (mínimo 4 dígitos)', 'warn');
+    if (curso.precioMxn > 0 && refPago.trim().length < 4) {
+      return toast('Escribe el número de referencia o clave de rastreo (mínimo 4 caracteres)', 'warn');
     }
     setEnviando(true);
     try {
       await registrarCompra({
         curso,
-        metodo: curso.precioUsd === 0 ? 'gratis' : metodo,
-        referencia: curso.precioUsd === 0 ? 'GRATIS' : refPago,
+        metodo: curso.precioMxn === 0 ? 'gratis' : metodo,
+        referencia: curso.precioMxn === 0 ? 'GRATIS' : refPago,
         titular: titular || perfil.nombre,
         comprobante,
-        aprobarDirecto: curso.precioUsd === 0
+        aprobarDirecto: curso.precioMxn === 0
       });
       setModalPago(false);
       setRefPago('');
@@ -100,7 +99,7 @@ export default function CursoDetalle() {
   }
 
   function compartirWhatsApp() {
-    const txt = `✨ Mira este curso en *YariApp*: *${curso.titulo}* por ${curso.estilistaNombre} (${usd(curso.precioUsd)}) 👉 ${window.location.href}`;
+    const txt = `✨ Mira este curso en *YariApp México*: *${curso.titulo}* por ${curso.estilistaNombre} (${mxn(curso.precioMxn)}) 👉 ${window.location.href}`;
     window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
   }
 
@@ -161,17 +160,16 @@ export default function CursoDetalle() {
                 <div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-extrabold text-[#2A0E22]">
-                      {curso.precioUsd > 0 ? usd(curso.precioUsd) : 'Gratis'}
+                      {curso.precioMxn > 0 ? mxnCorto(curso.precioMxn) : 'Gratis'}
                     </span>
-                    {curso.precioAntesUsd > curso.precioUsd && (
-                      <span className="text-sm text-[#A58997] line-through">{usd(curso.precioAntesUsd)}</span>
+                    {curso.precioMxn > 0 && <span className="text-xs font-extrabold text-[#7D5C6E]">MXN</span>}
+                    {curso.precioAntesMxn > curso.precioMxn && (
+                      <span className="text-sm text-[#A58997] line-through">{mxnCorto(curso.precioAntesMxn)}</span>
                     )}
                   </div>
-                  {curso.precioUsd > 0 && (
-                    <div className="text-xs text-[#7D5C6E] font-semibold mt-0.5">
-                      ≈ {bs(montoBs)} <span className="font-normal">(Tasa BCV Bs. {tasaActiva.toFixed(2)})</span>
-                    </div>
-                  )}
+                  <div className="text-xs text-[#7D5C6E] font-semibold mt-0.5">
+                    {curso.precioMxn > 0 ? 'Pago único en pesos mexicanos · Acceso 24/7' : 'Curso gratuito · Acceso inmediato'}
+                  </div>
                 </div>
 
                 {inscrita ? (
@@ -192,7 +190,7 @@ export default function CursoDetalle() {
                     onClick={() => setModalPago(true)}
                     className="btn-gold w-full py-3.5 rounded-2xl text-sm cursor-pointer"
                   >
-                    {curso.precioUsd > 0 ? `Inscribirme ahora · ${usd(curso.precioUsd)}` : 'Inscribirme gratis ahora'}
+                    {curso.precioMxn > 0 ? `Inscribirme ahora · ${mxn(curso.precioMxn)}` : 'Inscribirme gratis ahora'}
                   </button>
                 ) : (
                   <div className="space-y-2">
@@ -386,10 +384,10 @@ export default function CursoDetalle() {
               <ShieldCheck className="w-5 h-5 text-[#B84A6A]" /> Compra Protegida YariApp
             </div>
             <p className="text-xs text-[#6B4E5E] leading-relaxed">
-              Paga fácilmente por Pago Móvil en bolívares a tasa oficial BCV, Binance Pay o Zelle. ¿Dudas antes de inscribirte?
+              Paga fácilmente por Transferencia SPEI (CLABE), depósito en OXXO, Mercado Pago o PayPal en pesos mexicanos (MXN). ¿Dudas antes de inscribirte?
             </p>
             <a
-              href={enlaceWhatsApp(config?.whatsapp || '584141234567', `Hola YariApp, tengo una duda sobre el curso "${curso.titulo}".`)}
+              href={enlaceWhatsApp(config?.whatsapp || '525548219034', `Hola YariApp, tengo una duda sobre el curso "${curso.titulo}".`)}
               target="_blank"
               rel="noreferrer"
               className="block text-center py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold"
@@ -418,17 +416,15 @@ export default function CursoDetalle() {
               <div className="p-4 rounded-2xl bg-[#2A0E22] text-white flex items-center justify-between">
                 <div>
                   <div className="text-xs text-[#DFC8D2]">Total a pagar</div>
-                  <div className="text-2xl font-extrabold text-[#F5D9AE]">{usd(curso.precioUsd)}</div>
+                  <div className="text-2xl font-extrabold text-[#F5D9AE]">{mxn(curso.precioMxn)}</div>
                 </div>
-                {curso.precioUsd > 0 && (
-                  <div className="text-right">
-                    <div className="text-xs text-[#DFC8D2]">Equivalente BCV</div>
-                    <div className="text-lg font-bold">{bs(montoBs)}</div>
-                  </div>
-                )}
+                <div className="text-right">
+                  <div className="text-xs text-[#DFC8D2]">Moneda</div>
+                  <div className="text-sm font-bold">🇲🇽 Pesos Mexicanos</div>
+                </div>
               </div>
 
-              {curso.precioUsd > 0 && (
+              {curso.precioMxn > 0 && (
                 <>
                   <div>
                     <label className="block text-xs font-bold text-[#4A263A] mb-2">1. Elige tu método de pago</label>
@@ -448,62 +444,76 @@ export default function CursoDetalle() {
                     </div>
                   </div>
 
-                  {/* Datos bancarios / pago */}
+                  {/* Datos bancarios México */}
                   <div className="p-4 rounded-2xl bg-[#FAF6F3] border border-[#EFE2DA] space-y-2 text-xs">
-                    {metodo === 'pagoMovil' && (
+                    {metodo === 'spei' && (
                       <>
-                        <div className="flex justify-between"><span className="text-[#7D5C6E]">Banco:</span><b>{pagoCfg.pagoMovil?.banco || 'Mercantil'}</b></div>
+                        <div className="flex justify-between"><span className="text-[#7D5C6E]">Banco:</span><b>{pagoCfg.spei?.banco || 'BBVA México'}</b></div>
                         <div className="flex justify-between items-center">
-                          <span className="text-[#7D5C6E]">Teléfono:</span>
-                          <button type="button" onClick={() => copiar(pagoCfg.pagoMovil?.telefono)} className="font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer">
-                            {pagoCfg.pagoMovil?.telefono} <Copy className="w-3 h-3 text-[#B84A6A]" />
+                          <span className="text-[#7D5C6E]">CLABE Interbancaria:</span>
+                          <button type="button" onClick={() => copiar(pagoCfg.spei?.clabe)} className="font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer">
+                            {pagoCfg.spei?.clabe} <Copy className="w-3 h-3 text-[#B84A6A]" />
                           </button>
                         </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-[#7D5C6E]">Cédula / RIF:</span>
-                          <button type="button" onClick={() => copiar(pagoCfg.pagoMovil?.cedula)} className="font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer">
-                            {pagoCfg.pagoMovil?.cedula} <Copy className="w-3 h-3 text-[#B84A6A]" />
-                          </button>
-                        </div>
+                        <div className="flex justify-between"><span className="text-[#7D5C6E]">Beneficiario:</span><b>{pagoCfg.spei?.beneficiario}</b></div>
                         <div className="flex justify-between items-center">
                           <span className="text-[#7D5C6E]">Monto exacto:</span>
-                          <button type="button" onClick={() => copiar(montoBs.toFixed(2))} className="font-bold text-[#B84A6A] inline-flex items-center gap-1 cursor-pointer">
-                            {bs(montoBs)} <Copy className="w-3 h-3" />
+                          <button type="button" onClick={() => copiar(curso.precioMxn)} className="font-bold text-[#B84A6A] inline-flex items-center gap-1 cursor-pointer">
+                            {mxn(curso.precioMxn)} <Copy className="w-3 h-3" />
                           </button>
                         </div>
                       </>
                     )}
-                    {metodo === 'binance' && (
+                    {metodo === 'oxxo' && (
                       <>
+                        <div className="flex justify-between"><span className="text-[#7D5C6E]">Cuenta / Banco:</span><b>{pagoCfg.oxxo?.banco || 'BBVA / Spin by OXXO'}</b></div>
                         <div className="flex justify-between items-center">
-                          <span className="text-[#7D5C6E]">Binance Pay ID / Correo:</span>
-                          <button type="button" onClick={() => copiar(pagoCfg.binance?.id)} className="font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer">
-                            {pagoCfg.binance?.id} <Copy className="w-3 h-3 text-[#B84A6A]" />
+                          <span className="text-[#7D5C6E]">Número de tarjeta:</span>
+                          <button type="button" onClick={() => copiar(pagoCfg.oxxo?.tarjeta)} className="font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer">
+                            {pagoCfg.oxxo?.tarjeta} <Copy className="w-3 h-3 text-[#B84A6A]" />
                           </button>
                         </div>
-                        <div className="text-[#7D5C6E]">{pagoCfg.binance?.nota}</div>
+                        <div className="flex justify-between"><span className="text-[#7D5C6E]">Titular:</span><b>{pagoCfg.oxxo?.titular}</b></div>
+                        <div className="text-[#7D5C6E]">{pagoCfg.oxxo?.nota}</div>
                       </>
                     )}
-                    {metodo === 'zelle' && (
+                    {metodo === 'mercadoPago' && (
                       <>
                         <div className="flex justify-between items-center">
-                          <span className="text-[#7D5C6E]">Correo Zelle:</span>
-                          <button type="button" onClick={() => copiar(pagoCfg.zelle?.correo)} className="font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer">
-                            {pagoCfg.zelle?.correo} <Copy className="w-3 h-3 text-[#B84A6A]" />
+                          <span className="text-[#7D5C6E]">Alias Mercado Pago:</span>
+                          <button type="button" onClick={() => copiar(pagoCfg.mercadoPago?.alias)} className="font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer">
+                            {pagoCfg.mercadoPago?.alias} <Copy className="w-3 h-3 text-[#B84A6A]" />
                           </button>
                         </div>
-                        <div className="flex justify-between"><span className="text-[#7D5C6E]">Titular:</span><b>{pagoCfg.zelle?.titular}</b></div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-[#7D5C6E]">CLABE STP:</span>
+                          <button type="button" onClick={() => copiar(pagoCfg.mercadoPago?.clabe)} className="font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer">
+                            {pagoCfg.mercadoPago?.clabe} <Copy className="w-3 h-3 text-[#B84A6A]" />
+                          </button>
+                        </div>
+                        <div className="flex justify-between"><span className="text-[#7D5C6E]">Titular:</span><b>{pagoCfg.mercadoPago?.titular}</b></div>
+                      </>
+                    )}
+                    {metodo === 'paypal' && (
+                      <>
+                        <div className="flex justify-between items-center">
+                          <span className="text-[#7D5C6E]">Correo PayPal:</span>
+                          <button type="button" onClick={() => copiar(pagoCfg.paypal?.correo)} className="font-bold text-[#2A0E22] inline-flex items-center gap-1 cursor-pointer">
+                            {pagoCfg.paypal?.correo} <Copy className="w-3 h-3 text-[#B84A6A]" />
+                          </button>
+                        </div>
+                        <div className="text-[#7D5C6E]">{pagoCfg.paypal?.nota}</div>
                       </>
                     )}
                     {metodo === 'efectivo' && (
-                      <div className="text-[#5B3B4D]">{pagoCfg.efectivo?.nota || 'Coordina la entrega presencial con soporte.'}</div>
+                      <div className="text-[#5B3B4D]">{pagoCfg.efectivo?.nota || 'Coordina la entrega presencial en estudio.'}</div>
                     )}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-[#4A263A] mb-1">Número de referencia *</label>
-                      <input className="input-yari" value={refPago} onChange={(e) => setRefPago(e.target.value)} placeholder="Ej. 84920145" required />
+                      <label className="block text-xs font-bold text-[#4A263A] mb-1">Clave de rastreo / folio *</label>
+                      <input className="input-yari" value={refPago} onChange={(e) => setRefPago(e.target.value)} placeholder="Ej. SPEI-8492014 o folio OXXO" required />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-[#4A263A] mb-1">Titular que pagó</label>
@@ -514,7 +524,7 @@ export default function CursoDetalle() {
                   <div>
                     <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-[#D6B8A8] bg-[#FAF6F3] text-xs font-bold text-[#4A263A] cursor-pointer hover:bg-[#F5E9E2]">
                       <Upload className="w-4 h-4 text-[#B84A6A]" />
-                      {comprobante ? '✓ Capture cargado (cambiar)' : 'Adjuntar capture del comprobante (opcional)'}
+                      {comprobante ? '✓ Comprobante cargado (cambiar)' : 'Adjuntar captura o foto del ticket (opcional)'}
                       <input type="file" accept="image/*" hidden onChange={subirCapture} />
                     </label>
                     {comprobante && <img src={comprobante} alt="Comprobante" className="mt-2 h-28 rounded-xl border object-contain" />}
@@ -523,7 +533,7 @@ export default function CursoDetalle() {
               )}
 
               <button type="submit" disabled={enviando} className="btn-gold w-full py-3.5 rounded-2xl text-sm cursor-pointer">
-                {enviando ? 'Registrando…' : curso.precioUsd > 0 ? 'Confirmar pago y solicitar acceso' : 'Activar acceso gratis ahora'}
+                {enviando ? 'Registrando…' : curso.precioMxn > 0 ? 'Confirmar pago y solicitar acceso' : 'Activar acceso gratis ahora'}
               </button>
             </form>
           </div>

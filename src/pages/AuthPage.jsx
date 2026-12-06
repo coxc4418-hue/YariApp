@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Sparkles, Scissors, GraduationCap } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import { Marca } from '../components/Layout.jsx';
-import { ESTADOS_VE, mensajeError } from '../lib/utils.js';
+import { ESTADOS_MX, mensajeError } from '../lib/utils.js';
 
 export default function AuthPage({ modo = 'entrar' }) {
   const { perfil, registrarUsuario, iniciarSesion, recuperarClave, activarDemo } = useApp();
@@ -18,7 +18,7 @@ export default function AuthPage({ modo = 'entrar' }) {
     password: '',
     telefono: '',
     ciudad: '',
-    estado: 'Distrito Capital',
+    estado: 'Ciudad de México',
     estudio: '',
     especialidad: '',
     instagram: ''
@@ -120,12 +120,12 @@ export default function AuthPage({ modo = 'entrar' }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#4A263A] mb-1">Teléfono / WhatsApp</label>
-                  <input className="input-yari" value={f.telefono} onChange={set('telefono')} placeholder="0414-1234567" />
+                  <input className="input-yari" value={f.telefono} onChange={set('telefono')} placeholder="55 1234 5678" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#4A263A] mb-1">Estado</label>
                   <select className="input-yari" value={f.estado} onChange={set('estado')}>
-                    {ESTADOS_VE.map((e) => <option key={e}>{e}</option>)}
+                    {ESTADOS_MX.map((e) => <option key={e}>{e}</option>)}
                   </select>
                 </div>
               </div>
@@ -146,7 +146,7 @@ export default function AuthPage({ modo = 'entrar' }) {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold text-[#4A263A] mb-1">Ciudad</label>
-                      <input className="input-yari text-xs" value={f.ciudad} onChange={set('ciudad')} placeholder="Caracas, Valencia…" />
+                      <input className="input-yari text-xs" value={f.ciudad} onChange={set('ciudad')} placeholder="CDMX, Guadalajara, Monterrey…" />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-[#4A263A] mb-1">Instagram</label>

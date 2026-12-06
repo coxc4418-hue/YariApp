@@ -25,7 +25,7 @@ export function Marca({ claro = false, size = 'md' }) {
 
 export default function Layout({ children }) {
   const {
-    perfil, enDemo, config, tasaActiva, cursos, compras, retiros,
+    perfil, enDemo, config, cursos, compras, retiros,
     toastMsg, activarDemo, reiniciarDemo, salirDemo, cerrarSesion
   } = useApp();
   const [menuMovil, setMenuMovil] = useState(false);
@@ -125,7 +125,7 @@ export default function Layout({ children }) {
 
           <div className="flex items-center gap-2">
             <span className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F7EFEA] text-[#5B204B] border border-[#EAD9CF]">
-              BCV: Bs. {tasaActiva.toFixed(2)}
+              🇲🇽 México · MXN
             </span>
 
             {perfil ? (
@@ -203,11 +203,11 @@ export default function Layout({ children }) {
           <div className="md:col-span-2 space-y-3">
             <Marca claro size="lg" />
             <p className="text-sm text-[#CBB2BE] max-w-md leading-relaxed">
-              Marketplace líder de formación profesional en belleza. Conectamos a estilistas maestras en uñas, pestañas, cejas, cabello, maquillaje y estética con alumnas de toda Latinoamérica.
+              Marketplace líder de formación profesional en belleza en México. Conectamos a estilistas maestras en uñas, pestañas, cejas, cabello, maquillaje y estética con alumnas de toda la República Mexicana.
             </p>
             <div className="inline-flex items-center gap-2 text-xs text-[#E5B982] bg-white/5 px-3 py-1.5 rounded-full border border-[#E5B982]/25">
-              <span>💱 Tasa oficial BCV en vivo:</span>
-              <b>Bs. {tasaActiva.toFixed(2)} / USD</b>
+              <span>🇲🇽 Pagos seguros en MXN:</span>
+              <b>SPEI · OXXO · Mercado Pago · PayPal</b>
             </div>
           </div>
           <div className="space-y-2 text-sm">
@@ -222,7 +222,7 @@ export default function Layout({ children }) {
             <button type="button" onClick={() => { activarDemo('admin'); nav('/admin'); }} className="block text-left hover:text-white cursor-pointer">Demo Panel Admin</button>
             <button type="button" onClick={() => { activarDemo('estilista'); nav('/estilista'); }} className="block text-left hover:text-white cursor-pointer">Demo Panel Estilista</button>
             <button type="button" onClick={() => { activarDemo('usuario'); nav('/mi-cuenta'); }} className="block text-left hover:text-white cursor-pointer">Demo Alumna / Aula</button>
-            <a href={`https://wa.me/${String(config?.whatsapp || '584141234567').replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="block hover:text-white">Soporte WhatsApp</a>
+            <a href={`https://wa.me/${String(config?.whatsapp || '525548219034').replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="block hover:text-white">Soporte WhatsApp</a>
           </div>
         </div>
         <div className="border-t border-white/10 py-4 text-center text-xs text-[#A58997]">

@@ -77,8 +77,8 @@ service cloud.firestore {
         autenticado()
         && request.resource.data.usuarioId == yo()
         && request.resource.data.estado == 'pendiente'
-        && request.resource.data.montoUsd is number
-        && request.resource.data.montoUsd >= 0
+        && request.resource.data.montoMxn is number
+        && request.resource.data.montoMxn >= 0
       );
       allow update: if esAdmin() || (
         autenticado()
@@ -112,8 +112,8 @@ service cloud.firestore {
         esEstilista()
         && request.resource.data.estilistaId == yo()
         && request.resource.data.estado == 'pendiente'
-        && request.resource.data.montoUsd is number
-        && request.resource.data.montoUsd > 0
+        && request.resource.data.montoMxn is number
+        && request.resource.data.montoMxn > 0
       );
       allow update, delete: if esAdmin();
     }

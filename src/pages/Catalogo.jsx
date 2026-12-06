@@ -30,8 +30,8 @@ export default function Catalogo() {
       return true;
     });
     if (orden === 'populares') res = [...res].sort((a, b) => (b.ventasCount || 0) - (a.ventasCount || 0));
-    else if (orden === 'menor_precio') res = [...res].sort((a, b) => (a.precioUsd || 0) - (b.precioUsd || 0));
-    else if (orden === 'mayor_precio') res = [...res].sort((a, b) => (b.precioUsd || 0) - (a.precioUsd || 0));
+    else if (orden === 'menor_precio') res = [...res].sort((a, b) => (a.precioMxn || 0) - (b.precioMxn || 0));
+    else if (orden === 'mayor_precio') res = [...res].sort((a, b) => (b.precioMxn || 0) - (a.precioMxn || 0));
     else if (orden === 'rating') res = [...res].sort((a, b) => (b.ratingPromedio || 0) - (a.ratingPromedio || 0));
     return res;
   }, [aprobados, q, cat, nivel, modalidad, orden]);

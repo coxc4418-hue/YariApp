@@ -22,8 +22,8 @@ export default function CursoFormModal({ cursoInicial = null, onClose }) {
     categoriaId: cursoInicial?.categoriaId || categorias[0]?.id || 'unas',
     subcategoria: cursoInicial?.subcategoria || '',
     estilistaId: cursoInicial?.estilistaId || (esAdmin ? (estilistas[0]?.id || perfil.id) : perfil.id),
-    precioUsd: cursoInicial?.precioUsd ?? 25,
-    precioAntesUsd: cursoInicial?.precioAntesUsd ?? '',
+    precioMxn: cursoInicial?.precioMxn ?? 590,
+    precioAntesMxn: cursoInicial?.precioAntesMxn ?? '',
     nivel: cursoInicial?.nivel || 'Principiante',
     modalidad: cursoInicial?.modalidad || 'Online grabado',
     duracionHoras: cursoInicial?.duracionHoras ?? 4,
@@ -137,8 +137,8 @@ export default function CursoFormModal({ cursoInicial = null, onClose }) {
         estilistaId: esAdmin ? f.estilistaId : perfil.id,
         estilistaNombre: esAdmin ? (estSel?.nombre || perfil.nombre) : perfil.nombre,
         estilistaFoto: esAdmin ? (estSel?.foto || '/img/cat-unas.jpg') : (perfil.foto || '/img/cat-unas.jpg'),
-        precioUsd: Number(f.precioUsd) || 0,
-        precioAntesUsd: Number(f.precioAntesUsd) || null,
+        precioMxn: Number(f.precioMxn) || 0,
+        precioAntesMxn: Number(f.precioAntesMxn) || null,
         nivel: f.nivel,
         modalidad: f.modalidad,
         duracionHoras: Number(f.duracionHoras) || 2,
@@ -211,12 +211,12 @@ export default function CursoFormModal({ cursoInicial = null, onClose }) {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#4A263A] mb-1">Precio (USD) *</label>
-              <input className="input-yari" type="number" min="0" step="0.5" value={f.precioUsd} onChange={set('precioUsd')} required />
+              <label className="block text-xs font-bold text-[#4A263A] mb-1">Precio (MXN) *</label>
+              <input className="input-yari" type="number" min="0" step="10" value={f.precioMxn} onChange={set('precioMxn')} required />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#4A263A] mb-1">Precio anterior tachado (opcional USD)</label>
-              <input className="input-yari" type="number" min="0" step="0.5" value={f.precioAntesUsd} onChange={set('precioAntesUsd')} placeholder="Ej. 55" />
+              <label className="block text-xs font-bold text-[#4A263A] mb-1">Precio anterior tachado (opcional MXN)</label>
+              <input className="input-yari" type="number" min="0" step="10" value={f.precioAntesMxn} onChange={set('precioAntesMxn')} placeholder="Ej. 990" />
             </div>
 
             <div>

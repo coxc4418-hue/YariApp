@@ -266,7 +266,7 @@ export default function Home() {
               Convierte tu técnica en ingresos mensuales vendiendo tus cursos en YariApp
             </h2>
             <p className="text-sm text-[#DFC8D2] leading-relaxed">
-              Regístrate gratis como estilista, sube tus clases grabadas o talleres en vivo, fija tus propios precios en USD y recibe alumnas de toda Venezuela y el exterior. Nuestro equipo revisa y aprueba cada curso para mantener un catálogo de lujo.
+              Regístrate gratis como estilista, sube tus clases grabadas o talleres en vivo, fija tus propios precios en pesos mexicanos (MXN) y recibe alumnas de toda la República Mexicana. Nuestro equipo revisa y aprueba cada curso para mantener un catálogo de lujo.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link to="/registro?rol=estilista" className="btn-gold px-6 py-3 rounded-2xl text-sm inline-flex items-center gap-2">
@@ -281,7 +281,7 @@ export default function Home() {
             {[
               [ShieldCheck, 'Revisión garantizada', 'Cada curso es validado por administración antes de publicarse.'],
               [PlayCircle, 'Aula virtual propia', 'Tus alumnas ven videos, llevan progreso y descargan certificado.'],
-              [Users, 'Pagos fáciles VE', 'Soporte Pago Móvil en Bs. BCV, Binance Pay y Zelle.'],
+              [Users, 'Pagos fáciles MX', 'Soporte Transferencia SPEI, OXXO, Mercado Pago y PayPal en MXN.'],
               [Star, 'Tu marca personal', 'Perfil verificado con tu estudio, Instagram y reseñas reales.']
             ].map(([Icon, titulo, desc]) => (
               <div key={titulo} className="p-4 rounded-2xl bg-white/8 border border-white/12 backdrop-blur-sm">

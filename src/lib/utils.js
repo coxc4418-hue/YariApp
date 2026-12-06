@@ -1,41 +1,46 @@
-// Utilidades generales de YariApp (moneda USD/Bs BCV, fechas, imágenes, video embed, WhatsApp)
+// Utilidades generales de YariApp México (moneda MXN, 32 estados de México, fechas, imágenes, video embed, WhatsApp +52)
 
-export const ESTADOS_VE = [
-  'Amazonas', 'Anzoátegui', 'Apure', 'Aragua', 'Barinas', 'Bolívar', 'Carabobo',
-  'Cojedes', 'Delta Amacuro', 'Distrito Capital', 'Falcón', 'Guárico', 'La Guaira',
-  'Lara', 'Mérida', 'Miranda', 'Monagas', 'Nueva Esparta', 'Portuguesa', 'Sucre',
-  'Táchira', 'Trujillo', 'Yaracuy', 'Zulia'
+export const ESTADOS_MX = [
+  'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua',
+  'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato',
+  'Guerrero', 'Hidalgo', 'Jalisco', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca',
+  'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco',
+  'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas'
 ];
 
 export const NIVELES = ['Principiante', 'Intermedio', 'Avanzado', 'Todos los niveles'];
 export const MODALIDADES = ['Online grabado', 'En vivo (Zoom)', 'Presencial', 'Híbrido'];
 
-export function usd(n) {
+export function mxn(n) {
+  if (n == null || Number.isNaN(Number(n))) return '$0 MXN';
+  const v = Number(n);
+  return '$' + v.toLocaleString('es-MX', {
+    minimumFractionDigits: Number.isInteger(v) ? 0 : 2,
+    maximumFractionDigits: 2
+  }) + ' MXN';
+}
+
+export function mxnCorto(n) {
   if (n == null || Number.isNaN(Number(n))) return '$0';
   const v = Number(n);
-  return '$' + v.toLocaleString('es-VE', {
+  return '$' + v.toLocaleString('es-MX', {
     minimumFractionDigits: Number.isInteger(v) ? 0 : 2,
     maximumFractionDigits: 2
   });
-}
-
-export function bs(n) {
-  if (n == null || Number.isNaN(Number(n))) return 'Bs. 0,00';
-  return 'Bs. ' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export function fecha(t) {
   if (!t) return '—';
   const d = t?.toDate ? t.toDate() : new Date(t);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString('es-VE', { day: '2-digit', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export function fechaHora(t) {
   if (!t) return '';
   const d = t?.toDate ? t.toDate() : new Date(t);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleString('es-VE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 export function genId(pref = 'id') {
@@ -50,8 +55,8 @@ export function slugify(txt) {
 
 export function enlaceWhatsApp(numero, texto = '') {
   const n = String(numero || '').replace(/\D/g, '');
-  const ve = n.startsWith('0') ? '58' + n.slice(1) : n;
-  return `https://wa.me/${ve}${texto ? '?text=' + encodeURIComponent(texto) : ''}`;
+  const mx = n.length === 10 ? '52' + n : n;
+  return `https://wa.me/${mx}${texto ? '?text=' + encodeURIComponent(texto) : ''}`;
 }
 
 export function contarLecciones(curso) {
@@ -67,21 +72,6 @@ export function embedVideoUrl(url) {
   const vm = u.match(/vimeo\.com\/(\d+)/);
   if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
   return u;
-}
-
-let tasaCache = null;
-export async function obtenerTasaBCV() {
-  if (tasaCache && Date.now() - tasaCache.t < 20 * 60e3) return tasaCache.v;
-  try {
-    const r = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
-    const j = await r.json();
-    const v = Number(j.promedio || j.venta || j.compra);
-    if (v > 0) {
-      tasaCache = { v, t: Date.now() };
-      return v;
-    }
-  } catch {}
-  return 48.5;
 }
 
 export async function comprimirImagen(file, maxW = 900, quality = 0.72) {

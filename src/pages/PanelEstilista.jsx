@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import CursoFormModal from '../components/CursoFormModal.jsx';
-import { usd, fecha, comprimirImagen, ESTADOS_VE } from '../lib/utils.js';
+import { mxn, fecha, comprimirImagen, ESTADOS_MX } from '../lib/utils.js';
 
 const BADGE_EST = {
   aprobado: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -24,7 +24,7 @@ export default function PanelEstilista() {
   const [tab, setTab] = useState('cursos');
   const [modalCurso, setModalCurso] = useState(null); // null | 'nuevo' | cursoObj
   const [retiroMonto, setRetiroMonto] = useState('');
-  const [retiroMetodo, setRetiroMetodo] = useState('Pago Móvil');
+  const [retiroMetodo, setRetiroMetodo] = useState('Transferencia SPEI');
   const [retiroDatos, setRetiroDatos] = useState(() => perfil?.datosPago || '');
 
   const [pf, setPf] = useState(() => ({
@@ -49,8 +49,8 @@ export default function PanelEstilista() {
   const ventasAprob = misVentas.filter((c) => c.estado === 'aprobado');
   const misRetiros = retiros.filter((r) => r.estilistaId === perfil.id);
 
-  const totalNeto = ventasAprob.reduce((a, v) => a + Number(v.netoEstilistaUsd || v.montoUsd * 0.85), 0);
-  const totalRetirado = misRetiros.filter((r) => r.estado !== 'rechazado').reduce((a, r) => a + Number(r.montoUsd || 0), 0);
+  const totalNeto = ventasAprob.reduce((a, v) => a + Number(v.netoEstilistaMxn || v.montoMxn * 0.85), 0);
+  const totalRetirado = misRetiros.filter((r) => r.estado !== 'rechazado').reduce((a, r) => a + Number(r.montoMxn || 0), 0);
   const disponible = Math.max(0, Math.round((totalNeto - totalRetirado) * 100) / 100);
 
   async function subirFoto(e) {
@@ -84,9 +84,9 @@ export default function PanelEstilista() {
   async function pedirRetiro(e) {
     e.preventDefault();
     const m = Number(retiroMonto);
-    if (!(m > 0) || m > disponible) return toast(`Ingresa un monto entre $1 y ${usd(disponible)}`, 'warn');
-    if (!retiroDatos.trim()) return toast('Indica tus datos de Pago Móvil, Binance o Zelle', 'warn');
-    await solicitarRetiro({ montoUsd: m, metodo: retiroMetodo, datosPago: retiroDatos });
+    if (!(m > 0) || m > disponible) return toast(`Ingresa un monto entre $10 MXN y ${mxn(disponible)}`, 'warn');
+    if (!retiroDatos.trim()) return toast('Indica tu CLABE interbancaria SPEI, Mercado Pago o correo PayPal', 'warn');
+    await solicitarRetiro({ montoMxn: m, metodo: retiroMetodo, datosPago: retiroDatos });
     setRetiroMonto('');
   }
 
@@ -120,7 +120,7 @@ export default function PanelEstilista() {
           ['Cursos publicados', misCursos.filter((c) => c.estado === 'aprobado').length, BookOpen],
           ['En revisión', misCursos.filter((c) => c.estado === 'en_revision').length, Clock],
           ['Alumnas inscritas', ventasAprob.length, Users],
-          ['Saldo disponible', usd(disponible), DollarSign]
+          ['Saldo disponible', mxn(disponible), DollarSign]
         ].map(([k, v, Icon]) => (
           <div key={k} className="card-editorial p-5">
             <div className="flex items-center justify-between text-xs font-bold text-[#7D5C6E]">
@@ -164,7 +164,7 @@ export default function PanelEstilista() {
             <div className="card-editorial p-12 text-center space-y-3">
               <div className="text-4xl">💅</div>
               <h3 className="font-editorial text-2xl font-bold text-[#2A0E22]">Sube tu primer curso hoy</h3>
-              <p className="text-sm text-[#7D5C6E]">Comparte tu técnica de uñas, pestañas, cabello o maquillaje y fija tu propio precio en USD.</p>
+              <p className="text-sm text-[#7D5C6E]">Comparte tu técnica de uñas, pestañas, cabello o maquillaje y fija tu propio precio en MXN.</p>
               <button type="button" onClick={() => setModalCurso('nuevo')} className="btn-gold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
                 + Crear mi primer curso
               </button>
@@ -179,7 +179,7 @@ export default function PanelEstilista() {
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${BADGE_EST[c.estado] || BADGE_EST.borrador}`}>
                         {c.estado === 'aprobado' ? '✓ Publicado' : c.estado === 'en_revision' ? '⏳ En revisión' : c.estado === 'rechazado' ? '✕ Requiere cambios' : 'Borrador'}
                       </span>
-                      <span className="text-xs font-bold text-[#2A0E22]">{usd(c.precioUsd)}</span>
+                      <span className="text-xs font-bold text-[#2A0E22]">{mxn(c.precioMxn)}</span>
                       <span className="text-xs text-[#8C6A7B]">· {c.ventasCount || 0} ventas</span>
                     </div>
                     <h3 className="font-editorial text-xl font-bold text-[#2A0E22] truncate">{c.titulo}</h3>
@@ -232,8 +232,8 @@ export default function PanelEstilista() {
                     <div className="text-xs text-[#6B4E5E]">{v.cursoTitulo} · {fecha(v.creadoEn)}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-extrabold text-emerald-700">+{usd(v.netoEstilistaUsd)} neto</div>
-                    <div className="text-[11px] text-[#8C6A7B]">Venta {usd(v.montoUsd)} · {v.estado}</div>
+                    <div className="text-sm font-extrabold text-emerald-700">+{mxn(v.netoEstilistaMxn)} neto</div>
+                    <div className="text-[11px] text-[#8C6A7B]">Venta {mxn(v.montoMxn)} · {v.estado}</div>
                   </div>
                 </div>
               ))}
@@ -249,24 +249,24 @@ export default function PanelEstilista() {
             <h2 className="font-editorial text-2xl font-bold text-[#2A0E22]">Solicitar retiro de ganancias</h2>
             <div className="p-4 rounded-2xl bg-[#FAF0E2] border border-[#E5C69A]">
               <div className="text-xs font-semibold text-[#5A394C]">Saldo disponible para retirar</div>
-              <div className="font-editorial text-3xl font-bold text-[#2A0E22]">{usd(disponible)}</div>
-              <div className="text-[11px] text-[#7D5C6E]">Ganancias netas totales: {usd(totalNeto)}</div>
+              <div className="font-editorial text-3xl font-bold text-[#2A0E22]">{mxn(disponible)}</div>
+              <div className="text-[11px] text-[#7D5C6E]">Ganancias netas totales: {mxn(totalNeto)}</div>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#4A263A] mb-1">Monto a retirar (USD)</label>
-              <input className="input-yari" type="number" min="1" step="0.5" max={disponible} value={retiroMonto} onChange={(e) => setRetiroMonto(e.target.value)} placeholder="Ej. 30" required />
+              <label className="block text-xs font-bold text-[#4A263A] mb-1">Monto a retirar (MXN)</label>
+              <input className="input-yari" type="number" min="10" step="10" max={disponible} value={retiroMonto} onChange={(e) => setRetiroMonto(e.target.value)} placeholder="Ej. 500" required />
             </div>
             <div>
               <label className="block text-xs font-bold text-[#4A263A] mb-1">Método de cobro</label>
               <select className="input-yari" value={retiroMetodo} onChange={(e) => setRetiroMetodo(e.target.value)}>
-                <option>Pago Móvil</option>
-                <option>Binance Pay (USDT)</option>
-                <option>Zelle</option>
+                <option>Transferencia SPEI</option>
+                <option>Mercado Pago</option>
+                <option>PayPal</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#4A263A] mb-1">Tus datos para recibir el pago</label>
-              <input className="input-yari" value={retiroDatos} onChange={(e) => setRetiroDatos(e.target.value)} placeholder="Banco, teléfono, cédula o correo" required />
+              <label className="block text-xs font-bold text-[#4A263A] mb-1">Tus datos para recibir el depósito</label>
+              <input className="input-yari" value={retiroDatos} onChange={(e) => setRetiroDatos(e.target.value)} placeholder="Banco, CLABE 18 dígitos y nombre titular" required />
             </div>
             <button type="submit" disabled={disponible <= 0} className="btn-gold w-full py-3 rounded-xl text-sm cursor-pointer disabled:opacity-50">
               Solicitar liquidación
@@ -282,7 +282,7 @@ export default function PanelEstilista() {
                 {misRetiros.map((r) => (
                   <div key={r.id} className="py-3 flex items-center justify-between gap-3">
                     <div>
-                      <div className="font-bold text-sm text-[#2A0E22]">{usd(r.montoUsd)} · {r.metodo}</div>
+                      <div className="font-bold text-sm text-[#2A0E22]">{mxn(r.montoMxn)} · {r.metodo}</div>
                       <div className="text-xs text-[#7D5C6E]">{r.datosPago} · {fecha(r.creadoEn)}</div>
                     </div>
                     <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
@@ -321,13 +321,13 @@ export default function PanelEstilista() {
             <div>
               <label className="block text-xs font-bold text-[#4A263A] mb-1">Estado</label>
               <select className="input-yari" value={pf.estado} onChange={(e) => setPf({ ...pf, estado: e.target.value })}>
-                {ESTADOS_VE.map((e) => <option key={e}>{e}</option>)}
+                {ESTADOS_MX.map((e) => <option key={e}>{e}</option>)}
               </select>
             </div>
             <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Etiquetas (separadas por coma)</label><input className="input-yari" value={pf.especialidadesTexto} onChange={(e) => setPf({ ...pf, especialidadesTexto: e.target.value })} /></div>
           </div>
           <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Biografía profesional</label><textarea className="input-yari min-h-[84px]" value={pf.bio} onChange={(e) => setPf({ ...pf, bio: e.target.value })} /></div>
-          <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Datos de cobro predeterminados (Pago Móvil / Binance / Zelle)</label><input className="input-yari" value={pf.datosPago} onChange={(e) => setPf({ ...pf, datosPago: e.target.value })} /></div>
+          <div><label className="block text-xs font-bold text-[#4A263A] mb-1">Datos de cobro predeterminados (CLABE SPEI / Mercado Pago / PayPal)</label><input className="input-yari" value={pf.datosPago} onChange={(e) => setPf({ ...pf, datosPago: e.target.value })} /></div>
           <button type="submit" className="btn-gold px-6 py-2.5 rounded-xl text-sm cursor-pointer">Guardar perfil</button>
         </form>
       )}

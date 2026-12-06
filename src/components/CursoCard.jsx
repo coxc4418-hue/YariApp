@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Heart, Star, Clock, BadgeCheck, BookOpen } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
-import { usd, bs, contarLecciones } from '../lib/utils.js';
+import { mxn, mxnCorto, contarLecciones } from '../lib/utils.js';
 
 const ESTADOS = {
   aprobado: { txt: 'Publicado', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
@@ -11,7 +11,7 @@ const ESTADOS = {
 };
 
 export default function CursoCard({ curso, mostrarEstado = false }) {
-  const { categorias, perfil, tasaActiva, toggleFavorito } = useApp();
+  const { categorias, perfil, toggleFavorito } = useApp();
   const cat = categorias.find((c) => c.id === curso.categoriaId);
   const fav = (perfil?.favoritos || []).includes(curso.id);
   const lecciones = contarLecciones(curso);
@@ -99,17 +99,16 @@ export default function CursoCard({ curso, mostrarEstado = false }) {
           <div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-xl font-extrabold text-[#2A0E22]">
-                {curso.precioUsd > 0 ? usd(curso.precioUsd) : 'Gratis'}
+                {curso.precioMxn > 0 ? mxnCorto(curso.precioMxn) : 'Gratis'}
               </span>
-              {curso.precioAntesUsd > curso.precioUsd && (
-                <span className="text-xs text-[#A58997] line-through">{usd(curso.precioAntesUsd)}</span>
+              {curso.precioMxn > 0 && <span className="text-[11px] font-bold text-[#7D5C6E]">MXN</span>}
+              {curso.precioAntesMxn > curso.precioMxn && (
+                <span className="text-xs text-[#A58997] line-through">{mxnCorto(curso.precioAntesMxn)}</span>
               )}
             </div>
-            {curso.precioUsd > 0 && (
-              <div className="text-[11px] text-[#8B6A7C] font-medium">
-                ≈ {bs(curso.precioUsd * tasaActiva)}
-              </div>
-            )}
+            <div className="text-[11px] text-[#8B6A7C] font-medium">
+              {curso.precioMxn > 0 ? 'Pago único · Acceso vitalicio' : 'Acceso inmediato gratuito'}
+            </div>
           </div>
           <Link
             to={`/curso/${curso.id}`}

@@ -49,11 +49,11 @@ await check('2. Catálogo filtra por búsqueda y categoría', async () => {
   }
 });
 
-await check('3. Ficha del curso muestra precio USD/Bs BCV, temario y reseñas', async () => {
+await check('3. Ficha del curso muestra precio MXN, temario y reseñas', async () => {
   await page.goto(BASE + '/curso/curso-manicure-ruso', { waitUntil: 'networkidle2' });
   const txt = await page.evaluate(() => document.body.innerText);
-  if (!txt.includes('$35') || !txt.includes('Bs.') || !txt.includes('Módulo 1')) {
-    throw new Error('Falta información del curso');
+  if (!txt.includes('$690') || !txt.includes('MXN') || !txt.includes('Módulo 1')) {
+    throw new Error('Falta información del curso en MXN');
   }
 });
 
