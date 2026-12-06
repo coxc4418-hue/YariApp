@@ -1,16 +1,15 @@
 {
-  "appId": "app.yariapp.ve",
+  "appId": "app.yariapp.mx",
   "appName": "YariApp",
   "webDir": "android-shell",
   "server": {
-    "url": "https://yariapp-ve.web.app",
+    "url": "https://yariapp-mx.web.app",
     "androidScheme": "https",
     "errorPath": "index.html",
     "allowNavigation": [
-      "yariapp-ve.web.app",
-      "yariapp-ve.firebaseapp.com",
+      "yariapp-mx.web.app",
+      "yariapp-mx.firebaseapp.com",
       "*.googleapis.com",
-      "ve.dolarapi.com",
       "www.youtube.com",
       "youtu.be",
       "player.vimeo.com"

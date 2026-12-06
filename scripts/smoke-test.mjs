@@ -14,7 +14,7 @@ const chromePaths = [
 const executablePath = chromePaths.find((p) => existsSync(p));
 if (!executablePath) throw new Error('No se encontró Chrome ni Edge');
 
-const BASE = 'https://yariapp-ve.web.app';
+const BASE = 'https://yariapp-mx.web.app';
 const browser = await puppeteer.launch({ headless: true, executablePath, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1366, height: 900 });

@@ -57,7 +57,7 @@ export default function Instalar() {
             <Smartphone className="w-5 h-5 text-[#B84A6A]" /> En Android (Chrome)
           </div>
           <ol className="list-decimal pl-5 space-y-2 text-sm text-[#553848]">
-            <li>Abre <b>yariapp-ve.web.app</b> en Google Chrome.</li>
+            <li>Abre <b>yariapp-mx.web.app</b> en Google Chrome.</li>
             <li>Toca el botón dorado <b>"Instalar App ahora"</b> arriba, o toca los tres puntos <b>(⋮)</b> en la esquina superior derecha.</li>
             <li>Elige <b>"Instalar aplicación"</b> o <b>"Agregar a pantalla principal"</b>.</li>
             <li>¡Listo! También cuentas con el instalador nativo <b>YariApp.apk</b> disponible en la carpeta del proyecto.</li>
@@ -69,7 +69,7 @@ export default function Instalar() {
             <Share className="w-5 h-5 text-[#C88E52]" /> En iPhone / iPad (Safari)
           </div>
           <ol className="list-decimal pl-5 space-y-2 text-sm text-[#553848]">
-            <li>Abre <b>yariapp-ve.web.app</b> desde el navegador <b>Safari</b>.</li>
+            <li>Abre <b>yariapp-mx.web.app</b> desde el navegador <b>Safari</b>.</li>
             <li>Toca el botón de <b>Compartir</b> (cuadro con flecha hacia arriba) en la barra inferior.</li>
             <li>Desliza y selecciona <span className="inline-flex items-center gap-1 font-bold"><PlusSquare className="w-3.5 h-3.5" /> "Agregar a inicio"</span>.</li>
             <li>Toca <b>"Agregar"</b> y tendrás YariApp como app nativa con su logo oficial.</li>

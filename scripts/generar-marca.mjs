@@ -59,7 +59,7 @@ const ogSvg = Buffer.from(`
   <rect x="442" y="428" width="215" height="52" rx="26" fill="#E5B982"/>
   <text x="549" y="461" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="800" fill="#240A1C">Aprende o Vende</text>
 
-  <text x="688" y="461" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#E5B982">yariapp-ve.web.app</text>
+  <text x="688" y="461" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#E5B982">yariapp-mx.web.app</text>
 </svg>
 `);
 

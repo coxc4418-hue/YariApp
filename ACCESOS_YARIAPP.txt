@@ -2,25 +2,25 @@ YariApp · ACCESOS Y CREDENCIALES
 ==================================
 Proyecto:          YariApp — Academia & Marketplace de Belleza Profesional (México · MXN)
 Carpeta local:     C:\Users\Usuario\Desktop\YariApp
-URL Producción:    https://yariapp-ve.web.app
-Instalar en Tel.:  https://yariapp-ve.web.app/instalar (PWA Android/iOS)
-APK Android:       C:\Users\Usuario\Desktop\YariApp\APK\YariApp-v1.0.0.apk
+URL Producción:    https://yariapp-mx.web.app
+Instalar en Tel.:  https://yariapp-mx.web.app/instalar (PWA Android/iOS)
+APK Android:       C:\Users\Usuario\Desktop\YariApp\APK\YariApp-v1.0.0.apk (app.yariapp.mx)
 Logos y Marca:     C:\Users\Usuario\Desktop\YariApp\brand\
 GitHub:            https://github.com/coxc4418-hue/YariApp
 
 FIREBASE (PLAN SPARK GRATUITO)
 ------------------------------
 Cuenta Google/CLI: andreamillar2021@gmail.com
-Project ID:        yariapp-ve
-Consola Firebase:  https://console.firebase.google.com/project/yariapp-ve/overview
-Auth Console:      https://console.firebase.google.com/project/yariapp-ve/authentication/providers
+Project ID:        yariapp-mx
+Consola Firebase:  https://console.firebase.google.com/project/yariapp-mx/overview
+Auth Console:      https://console.firebase.google.com/project/yariapp-mx/authentication/providers
 
 PASO ÚNICO PARA ACTIVAR REGISTRO E INICIO DE SESIÓN REAL (1 MINUTO):
-1. Entra a https://console.firebase.google.com/project/yariapp-ve/authentication/providers
+1. Entra a https://console.firebase.google.com/project/yariapp-mx/authentication/providers
    iniciando sesión con el correo: andreamillar2021@gmail.com
 2. Haz clic en "Comenzar" (Get Started) en Authentication.
 3. Activa el proveedor "Correo electrónico/contraseña" (Email/Password) y guarda.
-4. En https://yariapp-ve.web.app/registro crea tu cuenta administradora con el correo exacto:
+4. En https://yariapp-mx.web.app/registro crea tu cuenta administradora con el correo exacto:
      Correo Admin: admin@yariapp.com
      (Al registrarse con admin@yariapp.com, las reglas de Firestore le asignan rol 'admin' automáticamente).
 5. Entra a /admin y toca el botón "Sembrar datos demo en Firestore" para cargar en vivo las 6 categorías,
@@ -28,18 +28,23 @@ PASO ÚNICO PARA ACTIVAR REGISTRO E INICIO DE SESIÓN REAL (1 MINUTO):
 
 MODO DEMO INTERACTIVO (ACTIVO AHORA MISMO SIN REGISTRO)
 -------------------------------------------------------
-Desde la portada (https://yariapp-ve.web.app) o en /entrar puedes entrar en 1 clic a los 3 roles:
+Desde la portada (https://yariapp-mx.web.app) o en /entrar puedes entrar en 1 clic a los 3 roles:
 - 👑 Admin (Control total: aprobar cursos, validar pagos, crear/editar/borrar todo):
-    Ruta: https://yariapp-ve.web.app/admin
+    Ruta: https://yariapp-mx.web.app/admin
     Usuario Demo: admin@yariapp.com
 - 💅 Estilista (Subir cursos a revisión, fijar precios en MXN, ver ventas y retiros SPEI/Mercado Pago):
-    Ruta: https://yariapp-ve.web.app/estilista
+    Ruta: https://yariapp-mx.web.app/estilista
     Usuario Demo: estilista@yariapp.com (Yarimar González — CDMX · Roma Norte)
 - 🎓 Alumna / Usuario (Comprar cursos por SPEI/OXXO/Mercado Pago/PayPal, Aula Virtual y Certificado PDF):
-    Ruta: https://yariapp-ve.web.app/mi-cuenta
+    Ruta: https://yariapp-mx.web.app/mi-cuenta
     Usuario Demo: usuario@yariapp.com (Mariana López)
+
+ELIMINAR PROYECTO VIEJO yariapp-ve (OPCIONAL, HOSTING YA DESACTIVADO):
+- Hosting de yariapp-ve ya fue deshabilitado (ya no carga).
+- Para borrarlo definitivamente de tu lista en Google Cloud/Firebase:
+  https://console.firebase.google.com/project/yariapp-ve/settings/general -> "Eliminar proyecto"
 
 COMANDO DE DESPLIEGUE (FUTURAS ACTUALIZACIONES)
 -----------------------------------------------
 npm run build
-firebase deploy --project yariapp-ve --account andreamillar2021@gmail.com
+firebase deploy --project yariapp-mx --account andreamillar2021@gmail.com

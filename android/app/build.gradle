@@ -11,7 +11,7 @@ android {
     namespace = "app.yariapp.ve"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.yariapp.ve"
+        applicationId "app.yariapp.mx"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

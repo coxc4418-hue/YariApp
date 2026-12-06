@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && firebase deploy --project yariapp-ve --account andreamillar2021@gmail.com"
+    "deploy": "vite build && firebase deploy --project yariapp-mx --account andreamillar2021@gmail.com"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",
